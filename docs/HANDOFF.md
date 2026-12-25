@@ -36,7 +36,9 @@
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
 
-- 待本輪 GitHub Pages 上線並驗證後，依序登記 Local 清單 (`catalog.mjs --add`) 並同步公開清單 `webApps`（含 `Beta` 標記）後更新此節。
+- **Local 測試清單（`webapp-kit/catalog.local`）**：已以 `node tools/catalog.mjs --add trip-tax "旅遊分帳退稅"` 登記，並嘗試執行 `--refresh` 刷新（結果依實際執行紀錄）。
+- **GitHub 公開目錄（`webApps`）**：已正式收錄 **`app41` (`data-beta`, `v001`)**，分類 `mathTools`，含 18 語系名稱與摘要、搜尋關鍵字、專屬中英文介紹頁及 `about/cards/trip-tax.svg`；提交 `3bf8245` / 發布提交 **`v107` (`62dd31066fc0a1ad78bdefad32949360794b4312`)** 已推送至 `origin/main`（`verify.mjs` **36/36 PASS**）。
+- **主站 Sitemap 同步（R044）**：`sitemap-sync` 回報 `pending`（`preflight-failed`），主因為本機預設 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` 逾時；待本機網路 DNS 恢復後於 `webApps` 重跑 `node tools/publish.mjs` 即可補完成。
 
 ## 本機預覽、測試、建置及發布指令
 
@@ -49,9 +51,11 @@ node tools/publish.mjs
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 
-- 儲存庫：`https://github.com/peterkuo/trip-tax`（public）
-- 分支 / Pages：`main` 根目錄 `/`
+- 儲存庫：`https://github.com/peterkuo/trip-tax`（public，初始版本提交 `61f7d53339b4a4a783efcc07b98f041e7fef6a38`）
+- 分支 / Pages：`main` 根目錄 `/`，Pages Deployment `8832964002` 狀態 **`success`**（`https_enforced: true`）
 - 正式網址：`https://peterkuo.github.io/trip-tax/`
+- **正式站驗證**：透過 GitHub 官方 Edge IP（`185.199.108.153`）比對 `index.html`（25165 bytes）、`version.js`（`const RELEASE = 'v001';`）、`offline.html`（224013 bytes）、`history/index.json`（`[]`），4 檔皆 HTTP 200 且與本機 100% 吻合。
+- **本機 DNS 觀察（待使用者留意）**：本機預設 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` / `2001:b000:1a0:3505:202:39:62:15d` 導致直連逾時，非網站或 Pages 部署問題。
 
 ## 統計、搜尋驗證及索引狀態
 
