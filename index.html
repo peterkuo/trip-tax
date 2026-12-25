@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#FAF8F5">
-  <meta name="description" content="TripTax — No-signup travel expense splitter with tax-free refund, overseas card cashback, Don Quijote ¥5,500 radar, and minimal-transfer settlement.">
+  <meta name="description" content="TripTax — No-signup travel expense splitter with multi-country tax-free threshold radar (JP/KR/EU), overseas card cashback, multi-ledger switcher, CSV export, and minimal-transfer settlement.">
   <title>TripTax</title>
   <meta name="apple-mobile-web-app-title" content="TripTax">
   <meta name="application-name" content="TripTax">
@@ -69,6 +69,7 @@
         <div class="trip-title-wrap">
           <div class="trip-kicker">
             <span dir="ltr">✈ TRIP LEDGER</span>
+            <select id="ledgerSelect" class="ledger-select" aria-label="Switch trip ledger"></select>
           </div>
           <h1 class="trip-title" id="tripTitle">Tokyo 5-Day Trip</h1>
           <div class="members-row" id="headerMembers"></div>
@@ -226,12 +227,26 @@
           </button>
         </section>
 
-        <!-- TAB 2: Donki Tax-Free Radar -->
+        <!-- TAB 2: Multi-Country Tax-Free Radar -->
         <section class="card pane-hidden-mobile" id="paneRadar">
           <div class="card-header">
             <div>
-              <h2 class="card-title"><span aria-hidden="true">🛍️</span> <span data-text="radarTitle">Don Quijote Tax-Free Radar</span></h2>
-              <p class="card-subtitle" data-text="radarSub">Japan ¥5,500 tax-free threshold tracker — never miss a refund</p>
+              <h2 class="card-title"><span aria-hidden="true">🛍️</span> <span data-text="radarTitle">Tax-Free Threshold Radar</span></h2>
+              <p class="card-subtitle" data-text="radarSub">Track JP ¥5,500, KR ₩15,000, or custom EU thresholds</p>
+            </div>
+          </div>
+
+          <div class="segmented radar-country-seg" id="radarCountrySeg" role="group" aria-label="Tax-free country threshold">
+            <button type="button" class="seg-btn active tax-active" data-radar-country="JPY" data-text="radarCountryJP">JP ¥5,500</button>
+            <button type="button" class="seg-btn" data-radar-country="KRW" data-text="radarCountryKR">KR ₩15,000</button>
+            <button type="button" class="seg-btn" data-radar-country="EUR" data-text="radarCountryEU">EU Custom</button>
+          </div>
+
+          <div class="radar-eur-row" id="radarEurRow" hidden>
+            <label for="radarEurInput" data-text="radarEurThresholdLabel">Custom EUR threshold (€)</label>
+            <div class="mini-input-wrap radar-eur-wrap">
+              <span>€</span>
+              <input id="radarEurInput" class="num" type="number" inputmode="decimal" min="1" step="any" value="100">
             </div>
           </div>
 
@@ -252,13 +267,13 @@
             </div>
           </div>
 
-          <div class="field-label" data-text="radarQuickLabel">Quick-Add Popular Items to Hit ¥5,500</div>
+          <div class="field-label" data-text="radarQuickLabel">Quick-add popular items</div>
           <div class="donki-quick-grid" id="donkiQuickGrid"></div>
 
           <div class="field radar-add-field">
             <div class="radar-add-row">
               <input class="input radar-inp" id="radarItemName" type="text" maxlength="60" placeholder="Custom item" aria-label="Custom item name">
-              <input class="input num radar-inp" id="radarItemPrice" type="number" inputmode="numeric" min="1" placeholder="¥ price" aria-label="Item price in JPY">
+              <input class="input num radar-inp" id="radarItemPrice" type="number" inputmode="decimal" min="0.01" step="any" placeholder="¥ price" aria-label="Item price">
               <button type="button" class="btn-outline radar-add-btn" id="radarAddBtn" aria-label="Add item">＋</button>
             </div>
           </div>
@@ -323,7 +338,10 @@
               <h2 class="card-title"><span aria-hidden="true">🧾</span> <span data-text="ledgerTitle">Trip Expense Ledger</span></h2>
               <p class="card-subtitle" data-text="ledgerSub">All amounts reflect true net TWD after tax-free &amp; card rewards</p>
             </div>
-            <span class="tag tag-blue num" id="ledgerCountTag">0 items</span>
+            <div class="ledger-head-right">
+              <button type="button" class="btn-outline btn-xs" id="exportCsvBtn" data-text="exportCsv">Export CSV</button>
+              <span class="tag tag-blue num" id="ledgerCountTag">0 items</span>
+            </div>
           </div>
           <div class="expense-list" id="expenseList"></div>
         </section>
@@ -474,6 +492,7 @@
       <div class="modal-actions modal-actions-stack">
         <button type="button" class="btn-primary" id="saveTripBtn" data-text="btnSaveTrip">Save Changes</button>
         <button type="button" class="btn-outline btn-danger-outline" id="newBlankTripBtn" data-text="btnNewBlankTrip">Start Blank Trip (Clear Expenses)</button>
+        <button type="button" class="btn-outline btn-danger-outline" id="deleteTripBtn" data-text="deleteTripBtn" hidden>Delete This Trip</button>
       </div>
     </div>
   </div>

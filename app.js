@@ -6,7 +6,10 @@
   const STATE_KEY = 'trip-tax.state';
   const MAX_TRAVELERS = 10;
   const MIN_TRAVELERS = 2;
+  const MAX_LEDGERS = 20;
   const TAX_FREE_THRESHOLD_JPY = 5500;
+  const TAX_FREE_THRESHOLD_KRW = 15000;
+  const DEFAULT_TAX_FREE_EUR = 100;
   const PALETTE = ['#1D4ED8', '#059669', '#D97706', '#DB2777', '#7C3AED', '#0891B2', '#EA580C', '#4F46E5', '#65A30D', '#BE123C'];
 
   const CURRENCY_META = {
@@ -24,12 +27,53 @@
     { icon: '🎁', zh: '伴手禮', en: 'Souvenirs' }
   ];
 
-  const DONKI_QUICK = [
-    { zh: '抹茶 KitKat 袋裝', en: 'Matcha KitKat', price: 398 },
-    { zh: '明治杏仁巧克力', en: 'Meiji Almond Choc', price: 480 },
-    { zh: '蒸氣眼罩 12入', en: 'Steam Eye Mask', price: 1180 },
-    { zh: 'ROIHI 溫感貼布', en: 'ROIHI-TSUBOKO', price: 798 }
-  ];
+  const RADAR_META = {
+    JPY: {
+      currency: 'JPY',
+      threshold: TAX_FREE_THRESHOLD_JPY,
+      decimals: 0,
+      labelZh: '日本',
+      labelEn: 'Japan',
+      basketNameZh: '唐吉訶德退稅湊單',
+      basketNameEn: 'Japan Tax-Free Basket',
+      quick: [
+        { zh: '抹茶 KitKat 袋裝', en: 'Matcha KitKat', price: 398 },
+        { zh: '明治杏仁巧克力', en: 'Meiji Almond Choc', price: 480 },
+        { zh: '蒸氣眼罩 12入', en: 'Steam Eye Mask', price: 1180 },
+        { zh: 'ROIHI 溫感貼布', en: 'ROIHI-TSUBOKO', price: 798 }
+      ]
+    },
+    KRW: {
+      currency: 'KRW',
+      threshold: TAX_FREE_THRESHOLD_KRW,
+      decimals: 0,
+      labelZh: '韓國',
+      labelEn: 'Korea',
+      basketNameZh: '韓國退稅湊單',
+      basketNameEn: 'Korea Tax-Free Basket',
+      quick: [
+        { zh: 'Olive Young 面膜', en: 'Sheet Mask Pack', price: 3500 },
+        { zh: '蜂蜜奶油杏仁', en: 'Honey Butter Almonds', price: 5900 },
+        { zh: '護唇膏 / 護手霜', en: 'Lip Balm / Hand Cream', price: 6500 },
+        { zh: '海苔酥伴手禮', en: 'Seasoned Seaweed', price: 4800 }
+      ]
+    },
+    EUR: {
+      currency: 'EUR',
+      threshold: DEFAULT_TAX_FREE_EUR,
+      decimals: 2,
+      labelZh: '歐元區',
+      labelEn: 'EU',
+      basketNameZh: '歐洲退稅湊單',
+      basketNameEn: 'EU Tax-Free Basket',
+      quick: [
+        { zh: '藥妝保濕乳液', en: 'Pharmacy Cream', price: 18.5 },
+        { zh: '香水旅行組', en: 'Perfume Travel Set', price: 39 },
+        { zh: '巧克力禮盒', en: 'Chocolate Gift Box', price: 14.9 },
+        { zh: '皮件卡夾', en: 'Leather Cardholder', price: 55 }
+      ]
+    }
+  };
 
   function defaultMembers() {
     return [
@@ -109,11 +153,33 @@
     ];
   }
 
-  function defaultRadarCart() {
-    return [
-      { id: 'r1', zh: '合利他命 EX Plus 270錠', en: 'Alinamin EX Plus', price: 4280 },
-      { id: 'r2', zh: '休足時間 18枚入', en: 'Kyusoku Jikan Pads', price: 780 }
-    ];
+  function defaultRadarCarts() {
+    return {
+      JPY: [
+        { id: 'r1', zh: '合利他命 EX Plus 270錠', en: 'Alinamin EX Plus', price: 4280 },
+        { id: 'r2', zh: '休足時間 18枚入', en: 'Kyusoku Jikan Pads', price: 780 }
+      ],
+      KRW: [
+        { id: 'rk1', zh: '保濕精華安瓶', en: 'Hydrating Ampoule', price: 11800 }
+      ],
+      EUR: [
+        { id: 're1', zh: '經典保濕修護霜', en: 'Repair Balm', price: 24.5 }
+      ]
+    };
+  }
+
+  function makeDemoLedger(id = 'ledger_default') {
+    return {
+      id,
+      tripTitle: '',
+      members: defaultMembers(),
+      rates: defaultRates(),
+      expenses: defaultExpenses(),
+      doneTransfers: {},
+      radarCountry: 'JPY',
+      radarCustomEur: DEFAULT_TAX_FREE_EUR,
+      radarCarts: defaultRadarCarts()
+    };
   }
 
   function defaultRates() {
@@ -145,13 +211,18 @@
   }
 
   /* Application State */
+  const initialLedger = makeDemoLedger();
   const state = {
-    tripTitle: '',
-    members: defaultMembers(),
-    rates: defaultRates(),
-    expenses: defaultExpenses(),
-    doneTransfers: {},
-    radarCart: defaultRadarCart(),
+    ledgers: [initialLedger],
+    activeLedgerId: initialLedger.id,
+    tripTitle: initialLedger.tripTitle,
+    members: initialLedger.members,
+    rates: initialLedger.rates,
+    expenses: initialLedger.expenses,
+    doneTransfers: initialLedger.doneTransfers,
+    radarCountry: initialLedger.radarCountry,
+    radarCustomEur: initialLedger.radarCustomEur,
+    radarCarts: initialLedger.radarCarts,
     readOnly: false,
     editingExpenseId: null,
     activeMobileTab: 'add',
@@ -173,18 +244,118 @@
   let confirmCallback = null;
   let toastTimer = null;
 
+  function makeLedgerId() {
+    return 'l_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function radarThreshold(country = state.radarCountry) {
+    if (country === 'EUR') {
+      const val = Number(state.radarCustomEur);
+      return Number.isFinite(val) && val > 0 ? val : DEFAULT_TAX_FREE_EUR;
+    }
+    return RADAR_META[country]?.threshold || TAX_FREE_THRESHOLD_JPY;
+  }
+
+  function activeRadarCart() {
+    if (!state.radarCarts[state.radarCountry]) state.radarCarts[state.radarCountry] = [];
+    return state.radarCarts[state.radarCountry];
+  }
+
+  function sanitizeRadarCart(arr, country) {
+    if (!Array.isArray(arr)) return [];
+    const decimals = RADAR_META[country]?.decimals || 0;
+    return arr
+      .filter(item => item && Number(item.price) > 0 && Number.isFinite(Number(item.price)))
+      .slice(0, 100)
+      .map((item, i) => ({
+        id: typeof item.id === 'string' ? item.id.slice(0, 40) : 'r_' + i,
+        zh: String(item.zh || item.en || 'Item').slice(0, 60),
+        en: String(item.en || item.zh || 'Item').slice(0, 60),
+        price: decimals ? Math.round(Number(item.price) * 100) / 100 : Math.round(Number(item.price))
+      }));
+  }
+
+  function sanitizeLedger(data, fallbackId) {
+    if (!data || typeof data !== 'object') return null;
+    const members = sanitizeMembers(data.members) || defaultMembers();
+    const validIds = new Set(members.map(m => m.id));
+    const radarCountry = RADAR_META[data.radarCountry] ? data.radarCountry : 'JPY';
+    const rawEur = Number(data.radarCustomEur);
+    const radarCustomEur = Number.isFinite(rawEur) && rawEur >= 1 && rawEur <= 100000 ? rawEur : DEFAULT_TAX_FREE_EUR;
+    const baseCarts = defaultRadarCarts();
+    let radarCarts;
+    if (data.radarCarts && typeof data.radarCarts === 'object') {
+      radarCarts = {
+        JPY: sanitizeRadarCart(data.radarCarts.JPY, 'JPY'),
+        KRW: sanitizeRadarCart(data.radarCarts.KRW, 'KRW'),
+        EUR: sanitizeRadarCart(data.radarCarts.EUR, 'EUR')
+      };
+    } else if (Array.isArray(data.radarCart)) {
+      radarCarts = { ...baseCarts, JPY: sanitizeRadarCart(data.radarCart, 'JPY') };
+    } else {
+      radarCarts = baseCarts;
+    }
+    return {
+      id: typeof data.id === 'string' && data.id.trim() ? data.id.trim().slice(0, 40) : fallbackId,
+      tripTitle: typeof data.tripTitle === 'string' ? data.tripTitle.trim().slice(0, 50) : '',
+      members,
+      rates: sanitizeRates(data.rates),
+      expenses: sanitizeExpenses(data.expenses, validIds),
+      doneTransfers: (data.doneTransfers && typeof data.doneTransfers === 'object' && !Array.isArray(data.doneTransfers))
+        ? Object.fromEntries(Object.entries(data.doneTransfers).filter(([, v]) => !!v).map(([k]) => [k, true]))
+        : {},
+      radarCountry,
+      radarCustomEur,
+      radarCarts
+    };
+  }
+
+  function syncActiveLedgerFromState() {
+    if (state.readOnly) return;
+    const snapshot = {
+      id: state.activeLedgerId,
+      tripTitle: state.tripTitle,
+      members: state.members,
+      rates: state.rates,
+      expenses: state.expenses,
+      doneTransfers: state.doneTransfers,
+      radarCountry: state.radarCountry,
+      radarCustomEur: state.radarCustomEur,
+      radarCarts: state.radarCarts
+    };
+    const idx = state.ledgers.findIndex(l => l.id === state.activeLedgerId);
+    if (idx >= 0) state.ledgers[idx] = snapshot;
+    else {
+      state.ledgers.unshift(snapshot);
+      if (state.ledgers.length > MAX_LEDGERS) state.ledgers.length = MAX_LEDGERS;
+    }
+  }
+
+  function loadLedgerIntoState(ledger) {
+    state.tripTitle = ledger.tripTitle;
+    state.members = ledger.members;
+    state.rates = ledger.rates;
+    state.expenses = ledger.expenses;
+    state.doneTransfers = ledger.doneTransfers;
+    state.radarCountry = ledger.radarCountry;
+    state.radarCustomEur = ledger.radarCustomEur;
+    state.radarCarts = ledger.radarCarts;
+    const validIds = new Set(ledger.members.map(m => m.id));
+    state.form.payer = validIds.has(state.form.payer) ? state.form.payer : ledger.members[0].id;
+    state.form.participants = ledger.members.map(m => m.id);
+    state.form.customShares = {};
+    state.editingExpenseId = null;
+  }
+
   /* Safe Persistence */
   function saveState() {
     if (state.readOnly) return;
+    syncActiveLedgerFromState();
     try {
       const payload = {
-        v: 1,
-        tripTitle: state.tripTitle,
-        members: state.members,
-        rates: state.rates,
-        expenses: state.expenses,
-        doneTransfers: state.doneTransfers,
-        radarCart: state.radarCart
+        v: 2,
+        activeLedgerId: state.activeLedgerId,
+        ledgers: state.ledgers
       };
       localStorage.setItem(STATE_KEY, JSON.stringify(payload));
     } catch {}
@@ -256,30 +427,9 @@
   }
 
   function applyLoadedPayload(data) {
-    if (!data || typeof data !== 'object') return false;
-    const members = sanitizeMembers(data.members) || defaultMembers();
-    const validIds = new Set(members.map(m => m.id));
-    state.members = members;
-    state.tripTitle = typeof data.tripTitle === 'string' ? data.tripTitle.trim().slice(0, 50) : '';
-    state.rates = sanitizeRates(data.rates);
-    state.expenses = sanitizeExpenses(data.expenses, validIds);
-    state.doneTransfers = (data.doneTransfers && typeof data.doneTransfers === 'object' && !Array.isArray(data.doneTransfers))
-      ? Object.fromEntries(Object.entries(data.doneTransfers).filter(([, v]) => !!v).map(([k]) => [k, true]))
-      : {};
-    if (Array.isArray(data.radarCart)) {
-      state.radarCart = data.radarCart
-        .filter(item => item && Number(item.price) > 0)
-        .slice(0, 100)
-        .map((item, i) => ({
-          id: typeof item.id === 'string' ? item.id : 'r_' + i,
-          zh: String(item.zh || item.en || 'Item').slice(0, 60),
-          en: String(item.en || item.zh || 'Item').slice(0, 60),
-          price: Math.round(Number(item.price))
-        }));
-    }
-    state.form.payer = validIds.has(state.form.payer) ? state.form.payer : members[0].id;
-    state.form.participants = members.map(m => m.id);
-    state.form.customShares = {};
+    const ledger = sanitizeLedger(data, state.activeLedgerId || 'ledger_shared');
+    if (!ledger) return false;
+    loadLedgerIntoState(ledger);
     return true;
   }
 
@@ -288,7 +438,25 @@
       const raw = localStorage.getItem(STATE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
-      applyLoadedPayload(parsed);
+      if (parsed && Array.isArray(parsed.ledgers) && parsed.ledgers.length > 0) {
+        const clean = parsed.ledgers
+          .slice(0, MAX_LEDGERS)
+          .map((item, i) => sanitizeLedger(item, 'ledger_' + i))
+          .filter(Boolean);
+        if (clean.length > 0) {
+          state.ledgers = clean;
+          const active = clean.find(l => l.id === parsed.activeLedgerId) || clean[0];
+          state.activeLedgerId = active.id;
+          loadLedgerIntoState(active);
+          return;
+        }
+      }
+      const migrated = sanitizeLedger(parsed, 'ledger_default');
+      if (migrated) {
+        state.ledgers = [migrated];
+        state.activeLedgerId = migrated.id;
+        loadLedgerIntoState(migrated);
+      }
     } catch {}
   }
 
@@ -341,7 +509,9 @@
             customShares: x.cs || null
           })),
           doneTransfers: data.d || {},
-          radarCart: state.radarCart
+          radarCountry: state.radarCountry,
+          radarCustomEur: state.radarCustomEur,
+          radarCarts: state.radarCarts
         };
         if (applyLoadedPayload(expanded)) {
           state.readOnly = true;
@@ -574,8 +744,10 @@
     el('moreApps')?.setAttribute('aria-label', t('moreAppsAria'));
     el('expName').placeholder = t('itemPlaceholder');
     el('radarItemName').placeholder = t('radarCustomPh');
-    el('radarItemPrice').placeholder = t('radarPricePh');
+    const rSym = CURRENCY_META[state.radarCountry]?.symbol || '¥';
+    el('radarItemPrice').placeholder = t('radarPricePh').replace(/[¥₩€]/g, rSym);
     el('newTravelerInput').placeholder = t('newTravelerPh');
+    el('ledgerSelect')?.setAttribute('aria-label', t('ledgerSwitch'));
     document.querySelectorAll('[data-text]').forEach(node => {
       node.textContent = t(node.dataset.text);
     });
@@ -584,11 +756,34 @@
     el('cancelEditBtn').hidden = !state.editingExpenseId;
   }
 
+  function ledgerLabel(ledger) {
+    return ledger.tripTitle || t('defaultTripTitle');
+  }
+
+  function renderLedgerSelect() {
+    const sel = el('ledgerSelect');
+    if (!sel) return;
+    sel.hidden = state.readOnly;
+    if (state.readOnly) return;
+    syncActiveLedgerFromState();
+    sel.replaceChildren();
+    sel.setAttribute('aria-label', t('ledgerSwitch'));
+    state.ledgers.forEach(l => {
+      const opt = new Option(ledgerLabel(l), l.id);
+      sel.add(opt);
+    });
+    if (state.ledgers.length < MAX_LEDGERS) {
+      sel.add(new Option(t('newTripOption'), '__new__'));
+    }
+    sel.value = state.activeLedgerId;
+  }
+
   function renderHeader() {
     const cur = state.form.currency;
     el('rateBtn').textContent = cur + ' ' + state.rates[cur];
     el('liveRateLabel').textContent = '1 ' + cur + ' = ' + state.rates[cur] + ' TWD';
     el('tripTitle').textContent = currentTripTitle();
+    renderLedgerSelect();
 
     const row = el('headerMembers');
     row.replaceChildren();
@@ -774,33 +969,54 @@
   }
 
   function renderRadar() {
-    const total = state.radarCart.reduce((s, item) => s + item.price, 0);
-    const pct = Math.min(100, Math.round((total / TAX_FREE_THRESHOLD_JPY) * 100));
-    const reached = total >= TAX_FREE_THRESHOLD_JPY;
-    const diff = Math.max(0, TAX_FREE_THRESHOLD_JPY - total);
-    const estTaxSavedJpy = Math.round(total - total / 1.1);
-    const estTaxSavedTwd = Math.round(estTaxSavedJpy * state.rates.JPY);
+    const country = RADAR_META[state.radarCountry] ? state.radarCountry : 'JPY';
+    state.radarCountry = country;
+    const rMeta = RADAR_META[country];
+    const cMeta = CURRENCY_META[country];
+    const cart = activeRadarCart();
+    const threshold = radarThreshold(country);
+    const total = cart.reduce((s, item) => s + item.price, 0);
+    const pct = Math.min(100, Math.round((total / threshold) * 100));
+    const reached = total >= threshold;
+    const diff = Math.max(0, threshold - total);
+    const taxRate = cMeta.taxFreeRate;
+    const estTaxSavedForeign = total - total / (1 + taxRate);
+    const estTaxSavedTwd = Math.round(estTaxSavedForeign * (state.rates[country] || cMeta.defaultRate));
+
+    document.querySelectorAll('#radarCountrySeg .seg-btn').forEach(b => {
+      const match = b.dataset.radarCountry === country;
+      b.classList.toggle('active', match);
+      b.classList.toggle('tax-active', match);
+    });
+    const eurRow = el('radarEurRow');
+    eurRow.hidden = country !== 'EUR';
+    if (country === 'EUR' && document.activeElement !== el('radarEurInput')) {
+      el('radarEurInput').value = String(threshold);
+    }
+    el('radarItemPrice').placeholder = t('radarPricePh').replace(/[¥₩€]/g, cMeta.symbol);
 
     el('radarStatusBox').classList.toggle('reached', reached);
-    el('radarTotalVal').textContent = fmtForeign('JPY', total);
+    el('radarTotalVal').textContent = fmtForeign(country, total);
     el('radarFill').style.width = pct + '%';
 
+    const countryLabel = isZh() ? rMeta.labelZh : rMeta.labelEn;
     const badge = el('mobileRadarBadge');
     if (reached) {
       el('radarStatusText').textContent = isZh()
-        ? '已達日本免稅門檻！可結帳退稅'
-        : 'Tax-Free Unlocked! Ready to checkout';
+        ? '已達' + countryLabel + '免稅門檻！可結帳退稅'
+        : countryLabel + ' tax-free unlocked!';
       el('radarHintLeft').textContent = isZh()
-        ? '免稅現省 ¥' + estTaxSavedJpy.toLocaleString('en-US') + '（約 ' + fmtTwd(estTaxSavedTwd) + '）'
-        : 'Est. refund ¥' + estTaxSavedJpy.toLocaleString('en-US') + ' (~' + fmtTwd(estTaxSavedTwd) + ')';
+        ? '預估退稅省 ' + fmtForeign(country, rMeta.decimals ? Math.round(estTaxSavedForeign * 100) / 100 : Math.round(estTaxSavedForeign)) + '（約 ' + fmtTwd(estTaxSavedTwd) + '）'
+        : 'Est. refund ' + fmtForeign(country, rMeta.decimals ? Math.round(estTaxSavedForeign * 100) / 100 : Math.round(estTaxSavedForeign)) + ' (~' + fmtTwd(estTaxSavedTwd) + ')';
       el('radarHintRight').textContent = '100% ✓';
       badge.textContent = '✓';
       badge.style.background = 'var(--emerald)';
     } else {
+      const fmtDiff = fmtForeign(country, rMeta.decimals ? Math.round(diff * 100) / 100 : Math.round(diff));
       el('radarStatusText').textContent = isZh()
-        ? '尚差 ¥' + diff.toLocaleString('en-US') + ' 達免稅門檻！'
-        : '¥' + diff.toLocaleString('en-US') + ' away from tax-free!';
-      el('radarHintLeft').textContent = isZh() ? '門檻：¥5,500（含稅）' : 'Threshold: ¥5,500 (tax-incl)';
+        ? '尚差 ' + fmtDiff + ' 達免稅門檻！'
+        : fmtDiff + ' away from tax-free!';
+      el('radarHintLeft').textContent = (isZh() ? '門檻：' : 'Threshold: ') + fmtForeign(country, threshold) + (isZh() ? '（含稅）' : ' (tax-incl)');
       el('radarHintRight').textContent = pct + '%';
       badge.textContent = '!';
       badge.style.background = 'var(--amber)';
@@ -808,16 +1024,16 @@
 
     const qGrid = el('donkiQuickGrid');
     qGrid.replaceChildren();
-    DONKI_QUICK.forEach(item => {
+    rMeta.quick.forEach(item => {
       const btn = makeEl('button', 'donki-item-btn');
       btn.type = 'button';
       const label = isZh() ? item.zh : item.en;
       btn.append(
         makeEl('span', 'donki-item-name', '＋ ' + label),
-        makeEl('span', 'donki-item-price num', '¥' + item.price)
+        makeEl('span', 'donki-item-price num', fmtForeign(country, item.price))
       );
       btn.onclick = () => {
-        state.radarCart.push({ id: 'r' + Date.now() + Math.random().toString(36).slice(2, 6), zh: item.zh, en: item.en, price: item.price });
+        cart.push({ id: 'r' + Date.now() + Math.random().toString(36).slice(2, 6), zh: item.zh, en: item.en, price: item.price });
         saveState();
         renderRadar();
       };
@@ -826,21 +1042,21 @@
 
     const cList = el('radarCartList');
     cList.replaceChildren();
-    if (state.radarCart.length === 0) {
+    if (cart.length === 0) {
       cList.append(makeEl('div', 'empty-state', isZh() ? '購物籃是空的，點上方小物加入！' : 'Basket is empty. Tap items above to add!'));
       return;
     }
-    state.radarCart.forEach(item => {
+    cart.forEach(item => {
       const row = makeEl('div', 'cart-row');
       row.append(makeEl('span', '', isZh() ? item.zh : item.en));
       const right = makeEl('div', 'cart-row-right');
-      const price = makeEl('span', 'num', '¥' + item.price.toLocaleString('en-US'));
+      const price = makeEl('span', 'num', fmtForeign(country, item.price));
       price.style.fontWeight = '800';
       const del = makeEl('button', 'cart-del', '✕');
       del.type = 'button';
       del.setAttribute('aria-label', t('deleteBtn'));
       del.onclick = () => {
-        state.radarCart = state.radarCart.filter(x => x.id !== item.id);
+        state.radarCarts[country] = cart.filter(x => x.id !== item.id);
         saveState();
         renderRadar();
       };
@@ -1107,6 +1323,66 @@
     return lines.join('\n');
   }
 
+  /* CSV Export (UTF-8 BOM + RFC 4180 + formula-injection neutralization) */
+  function csvCell(val) {
+    let s = val === null || val === undefined ? '' : String(val);
+    if (/^[=+\-@\t\r]/.test(s) && typeof val === 'string') s = "'" + s;
+    if (/[",\r\n]/.test(s)) return '"' + s.replaceAll('"', '""') + '"';
+    return s;
+  }
+
+  function exportCsv() {
+    if (state.expenses.length === 0) {
+      showToast(t('toastCsvEmpty'));
+      return;
+    }
+    const headers = [
+      'Trip', 'Item', 'Currency', 'ForeignAmount', 'FXRate', 'TaxMode',
+      'UseCard', 'CardFeePct', 'CardRewardPct', 'RawTWD', 'TaxSavedTWD',
+      'CardDiffTWD', 'NetTWD', 'PaidBy', 'SplitMode', 'Participants'
+    ];
+    const trip = currentTripTitle();
+    const rows = [headers.map(csvCell).join(',')];
+    state.expenses.forEach(exp => {
+      const m = calcExpenseMetrics(exp);
+      const rate = state.rates[exp.currency] || CURRENCY_META[exp.currency]?.defaultRate || 0.215;
+      const itemTitle = isZh() ? (exp.nameZh || exp.nameEn) : (exp.nameEn || exp.nameZh);
+      const splitPeople = exp.splitMode === 'custom' && exp.customShares
+        ? state.members.filter(mem => Number(exp.customShares[mem.id]) > 0).map(mem => memberName(mem.id) + ':' + exp.customShares[mem.id]).join(' | ')
+        : exp.participants.map(pid => memberName(pid)).join(' | ');
+      rows.push([
+        csvCell(trip),
+        csvCell(itemTitle),
+        csvCell(exp.currency),
+        csvCell(exp.amount),
+        csvCell(rate),
+        csvCell(exp.taxMode),
+        csvCell(exp.useCard ? 'Y' : 'N'),
+        csvCell(exp.cardFee),
+        csvCell(exp.cardReward),
+        csvCell(m.rawTwd),
+        csvCell(m.taxSavedTwd),
+        csvCell(m.cardDiffTwd),
+        csvCell(m.netTwd),
+        csvCell(memberName(exp.payer)),
+        csvCell(exp.splitMode),
+        csvCell(splitPeople)
+      ].join(','));
+    });
+    const csv = '\uFEFF' + rows.join('\r\n') + '\r\n';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safeSlug = trip.replace(/[^a-zA-Z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'trip';
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'trip-tax-' + safeSlug + '.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(t('toastCsvDone'));
+  }
+
   /* Trip & Travelers Modal */
   function openTripModal() {
     if (state.readOnly) {
@@ -1116,6 +1392,7 @@
     el('tripTitleInput').value = currentTripTitle();
     draftMembers = state.members.map(m => ({ ...m }));
     renderTravelerEditList();
+    el('deleteTripBtn').hidden = state.ledgers.length <= 1;
     el('tripModal').classList.add('show');
   }
 
@@ -1199,7 +1476,23 @@
     el('help').onclick = () => el('helpDialog').showModal();
 
     el('cloneEditBtn').onclick = () => {
+      const cloned = sanitizeLedger({
+        id: makeLedgerId(),
+        tripTitle: currentTripTitle(),
+        members: state.members,
+        rates: state.rates,
+        expenses: state.expenses,
+        doneTransfers: state.doneTransfers,
+        radarCountry: state.radarCountry,
+        radarCustomEur: state.radarCustomEur,
+        radarCarts: state.radarCarts
+      }, makeLedgerId());
+      loadLocalState();
       state.readOnly = false;
+      state.ledgers.unshift(cloned);
+      if (state.ledgers.length > MAX_LEDGERS) state.ledgers.length = MAX_LEDGERS;
+      state.activeLedgerId = cloned.id;
+      loadLedgerIntoState(cloned);
       if (location.protocol !== 'file:' && location.hash.startsWith('#share=')) {
         history.replaceState(history.state, '', location.href.split('#')[0]);
       }
@@ -1208,21 +1501,58 @@
       showToast(t('toastCloned'));
     };
 
+    el('ledgerSelect').onchange = e => {
+      if (state.readOnly) return;
+      const targetId = e.target.value;
+      if (targetId === '__new__') {
+        el('ledgerSelect').value = state.activeLedgerId;
+        openConfirm(t('confirmBlankTitle'), t('confirmBlankBody'), () => {
+          syncActiveLedgerFromState();
+          const blank = {
+            id: makeLedgerId(),
+            tripTitle: isZh() ? '新旅程 ' + (state.ledgers.length + 1) : 'New Trip ' + (state.ledgers.length + 1),
+            members: state.members.map(m => ({ ...m })),
+            rates: { ...state.rates },
+            expenses: [],
+            doneTransfers: {},
+            radarCountry: state.radarCountry,
+            radarCustomEur: state.radarCustomEur,
+            radarCarts: defaultRadarCarts()
+          };
+          state.ledgers.unshift(blank);
+          if (state.ledgers.length > MAX_LEDGERS) state.ledgers.length = MAX_LEDGERS;
+          state.activeLedgerId = blank.id;
+          loadLedgerIntoState(blank);
+          saveState();
+          renderAll();
+          showToast(t('toastTripCreated'));
+        });
+        return;
+      }
+      const found = state.ledgers.find(l => l.id === targetId);
+      if (!found || found.id === state.activeLedgerId) return;
+      syncActiveLedgerFromState();
+      state.activeLedgerId = found.id;
+      loadLedgerIntoState(found);
+      saveState();
+      renderAll();
+    };
+
     el('manageTripBtn').onclick = openTripModal;
+    el('exportCsvBtn').onclick = exportCsv;
 
     el('resetDemoBtn').onclick = () => {
       openConfirm(t('confirmResetTitle'), t('confirmResetBody'), () => {
+        if (state.readOnly) loadLocalState();
+        const keepId = state.activeLedgerId || state.ledgers[0]?.id || 'ledger_default';
         state.readOnly = false;
-        state.editingExpenseId = null;
-        state.tripTitle = '';
-        state.members = defaultMembers();
-        state.rates = defaultRates();
-        state.expenses = defaultExpenses();
-        state.doneTransfers = {};
-        state.radarCart = defaultRadarCart();
+        const fresh = makeDemoLedger(keepId);
+        const idx = state.ledgers.findIndex(l => l.id === keepId);
+        if (idx >= 0) state.ledgers[idx] = fresh;
+        else state.ledgers.unshift(fresh);
+        state.activeLedgerId = fresh.id;
+        loadLedgerIntoState(fresh);
         state.form.payer = 'mia';
-        state.form.participants = state.members.map(m => m.id);
-        state.form.customShares = {};
         if (location.protocol !== 'file:' && location.hash.startsWith('#share=')) {
           history.replaceState(history.state, '', location.href.split('#')[0]);
         }
@@ -1378,15 +1708,37 @@
     };
 
     /* Radar events */
+    document.querySelectorAll('#radarCountrySeg .seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        const next = btn.dataset.radarCountry;
+        if (!RADAR_META[next]) return;
+        state.radarCountry = next;
+        saveState();
+        renderRadar();
+      };
+    });
+
+    el('radarEurInput').oninput = () => {
+      const v = parseFloat(el('radarEurInput').value);
+      if (Number.isFinite(v) && v >= 1 && v <= 100000) {
+        state.radarCustomEur = v;
+        saveState();
+        renderRadar();
+      }
+    };
+
     function addRadarCustom() {
-      const price = parseInt(el('radarItemPrice').value, 10) || 0;
+      const country = state.radarCountry;
+      const decimals = RADAR_META[country]?.decimals || 0;
+      const raw = parseFloat(el('radarItemPrice').value);
+      const price = Number.isFinite(raw) ? (decimals ? Math.round(raw * 100) / 100 : Math.round(raw)) : 0;
       if (price <= 0) {
         showToast(t('toastErrAmount'));
         el('radarItemPrice').focus();
         return;
       }
-      const name = el('radarItemName').value.trim() || (isZh() ? '自訂藥妝' : 'Custom Item');
-      state.radarCart.push({ id: 'r' + Date.now() + Math.random().toString(36).slice(2, 5), zh: name, en: name, price });
+      const name = el('radarItemName').value.trim() || (isZh() ? '自訂免稅商品' : 'Custom Item');
+      activeRadarCart().push({ id: 'r' + Date.now() + Math.random().toString(36).slice(2, 5), zh: name, en: name, price });
       el('radarItemName').value = '';
       el('radarItemPrice').value = '';
       saveState();
@@ -1402,22 +1754,25 @@
     };
 
     el('radarClearBtn').onclick = () => {
-      state.radarCart = [];
+      state.radarCarts[state.radarCountry] = [];
       saveState();
       renderRadar();
     };
 
     el('radarSendToAddBtn').onclick = () => {
-      const total = state.radarCart.reduce((s, it) => s + it.price, 0);
+      const country = state.radarCountry;
+      const rMeta = RADAR_META[country] || RADAR_META.JPY;
+      const totalRaw = activeRadarCart().reduce((s, it) => s + it.price, 0);
+      const total = rMeta.decimals ? Math.round(totalRaw * 100) / 100 : Math.round(totalRaw);
       if (total <= 0) {
         showToast(t('toastErrAmount'));
         return;
       }
-      state.form.currency = 'JPY';
-      el('expCurrency').value = 'JPY';
+      state.form.currency = country;
+      el('expCurrency').value = country;
       el('expAmount').value = String(total);
-      el('expName').value = isZh() ? '唐吉訶德退稅湊單' : 'Don Quijote Tax-Free Basket';
-      state.form.taxMode = total >= TAX_FREE_THRESHOLD_JPY ? 'taxfree10' : 'none';
+      el('expName').value = isZh() ? rMeta.basketNameZh : rMeta.basketNameEn;
+      state.form.taxMode = total >= radarThreshold(country) ? 'taxfree10' : 'none';
       state.form.customShares = {};
       syncTaxAndCardControls();
       state.activeLeftTab = 'add';
@@ -1542,6 +1897,24 @@
         saveState();
         renderAll();
         showToast(t('toastBlank'));
+      });
+    };
+
+    el('deleteTripBtn').onclick = () => {
+      el('tripModal').classList.remove('show');
+      if (state.ledgers.length <= 1) {
+        showToast(t('toastErrLastTrip'));
+        return;
+      }
+      openConfirm(t('confirmDeleteTripTitle'), t('confirmDeleteTripBody'), () => {
+        state.ledgers = state.ledgers.filter(l => l.id !== state.activeLedgerId);
+        if (!state.ledgers.length) state.ledgers = [makeDemoLedger()];
+        const next = state.ledgers[0];
+        state.activeLedgerId = next.id;
+        loadLedgerIntoState(next);
+        saveState();
+        renderAll();
+        showToast(t('toastTripDeleted'));
       });
     };
 

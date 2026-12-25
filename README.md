@@ -4,13 +4,15 @@
 
 A no-signup travel expense splitter and tax-free cashback calculator for iPhone, iPad, Android phones and tablets, and desktop browsers. Preloaded with a Tokyo 5-Day sample trip so you can test tax-free savings, card cashback, and minimal-transfer settlement in seconds.
 
-> **Status:** `v001 · Beta` — Ready for real use; feedback and polish welcome.
+> **Status:** `v002 · Beta` — Ready for real use; multi-country tax-free radar, multi-ledger switcher, CSV export, and 16-locale polish added. Physical device testing pending before GA.
 
 ## Features
 
 - **No Sign-Up & Local-First:** All trips, travelers, FX rates, expenses, and basket items stay in your browser. Zero cloud accounts, zero ads.
 - **Tax-Free × Overseas Card Calculator:** Supports **JPY, KRW, EUR, and USD**. Switch between Tax Incl (0%), Tax-Free (10%, or 12% EUR / 8% USD), and Food (8%), backed out from tax-inclusive prices, then apply card FX fee vs cashback to see the true net TWD cost.
-- **Don Quijote ¥5,500 Tax-Free Radar:** Track basket progress toward Japan's ¥5,500 tax-inclusive threshold with quick-add items and one-tap transfer into the expense form.
+- **Multi-Country Tax-Free Radar:** Switch between Japan (`¥5,500`), South Korea (`₩15,000`), and custom EU thresholds (`€`, editable), each with its own shopping basket, quick-add items, and one-tap transfer into the expense form.
+- **Multi-Ledger Switcher:** Manage multiple trips inside your browser via the top ledger dropdown (up to 20 ledgers), create blank trips, delete extra trips, and clone shared `#share=` links as new ledgers without overwriting existing trips.
+- **CSV Export:** Export the active trip ledger offline as UTF-8 BOM CSV (Excel/Sheets ready) with formula-injection protection.
 - **Minimal-Transfer Settlement:** Uses a greedy min-cash-flow algorithm with ±1 TWD rounding drift absorption so debts always sum to zero. Check off completed transfers.
 - **Trip & Traveler Manager:** Rename your trip, add/edit/remove 2–10 travelers, edit existing expenses, split equally or with custom TWD amounts, or start a blank ledger.
 - **LINE Export & Read-Only Share URL:** Copy a formatted LINE group settlement message (with fallback preview modal) or a `#share=` URL fragment snapshot that opens read-only to prevent multi-user edit conflicts.
@@ -33,7 +35,7 @@ Automatic mode follows the browser's primary language (falling back to English i
 
 ## Version History
 
-Open **? → Version history** while online to inspect archived releases (none yet for `v001` initial release). Each archived release opens in a separate tab with isolated storage and no auto-update.
+Open **? → Version history** while online to inspect archived releases. Each archived release opens in a separate tab with isolated storage and no auto-update.
 
 ## Limitations
 

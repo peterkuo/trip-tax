@@ -337,12 +337,34 @@ h1, h2, h3, p {
 .trip-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 8px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--blue);
+}
+
+.ledger-select {
+  min-height: 30px;
+  max-width: min(220px, 60vw);
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--blue-border);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ledger-select:hover {
+  border-color: var(--blue);
 }
 
 .trip-title {
@@ -597,10 +619,43 @@ h1, h2, h3, p {
   }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 520px) {
+  .topbar-inner {
+    padding: 6px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+    gap: 6px;
+  }
+  .topbar-left {
+    width: 100%;
+  }
+  .brand-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .brand-row strong {
+    font-size: 15px;
+  }
   .topbar-right {
     width: 100%;
-    justify-content: flex-end;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .lang-select,
+  #language {
+    margin-inline-start: auto;
+    flex: 0 1 168px;
+    min-width: 7rem;
+    max-width: 175px;
+    min-height: 36px;
+  }
+  .rate-pill {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .help-btn {
+    min-width: 36px;
+    min-height: 36px;
   }
 }
 
@@ -1188,6 +1243,37 @@ h1, h2, h3, p {
 }
 
 /* Tax-Free Radar */
+.radar-country-seg {
+  margin-bottom: 12px;
+}
+
+.radar-eur-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.radar-eur-wrap {
+  width: 112px;
+  min-height: 36px;
+  border-color: var(--border-strong);
+  gap: 4px;
+}
+
+.radar-eur-wrap input {
+  text-align: end;
+  font-size: 15px;
+}
+
 .radar-status-box {
   border-radius: var(--radius-md);
   padding: 16px;
@@ -1582,6 +1668,13 @@ h1, h2, h3, p {
 }
 
 /* Expense Ledger */
+.ledger-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .expense-list {
   display: flex;
   flex-direction: column;
