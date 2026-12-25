@@ -1,0 +1,1595 @@
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const LANG_KEY = 'trip-tax.language';
+  const STATE_KEY = 'trip-tax.state';
+  const MAX_TRAVELERS = 10;
+  const MIN_TRAVELERS = 2;
+  const TAX_FREE_THRESHOLD_JPY = 5500;
+  const PALETTE = ['#1D4ED8', '#059669', '#D97706', '#DB2777', '#7C3AED', '#0891B2', '#EA580C', '#4F46E5', '#65A30D', '#BE123C'];
+
+  const CURRENCY_META = {
+    JPY: { symbol: '¥', taxFreeRate: 0.10, foodRate: 0.08, defaultRate: 0.215 },
+    KRW: { symbol: '₩', taxFreeRate: 0.10, foodRate: 0.08, defaultRate: 0.0235 },
+    EUR: { symbol: '€', taxFreeRate: 0.12, foodRate: 0.08, defaultRate: 34.8 },
+    USD: { symbol: '$', taxFreeRate: 0.08, foodRate: 0.05, defaultRate: 32.2 }
+  };
+
+  const QUICK_PRESETS = [
+    { icon: '🛍️', zh: '唐吉訶德藥妝', en: 'Don Quijote Haul' },
+    { icon: '🍜', zh: '一蘭拉麵', en: 'Ichiran Ramen' },
+    { icon: '🍣', zh: '築地壽司', en: 'Tsukiji Sushi' },
+    { icon: '🚄', zh: '新幹線車票', en: 'Shinkansen Ticket' },
+    { icon: '🎁', zh: '伴手禮', en: 'Souvenirs' }
+  ];
+
+  const DONKI_QUICK = [
+    { zh: '抹茶 KitKat 袋裝', en: 'Matcha KitKat', price: 398 },
+    { zh: '明治杏仁巧克力', en: 'Meiji Almond Choc', price: 480 },
+    { zh: '蒸氣眼罩 12入', en: 'Steam Eye Mask', price: 1180 },
+    { zh: 'ROIHI 溫感貼布', en: 'ROIHI-TSUBOKO', price: 798 }
+  ];
+
+  function defaultMembers() {
+    return [
+      { id: 'yu', name: '小宇', nameEn: 'Yu', color: '#1D4ED8' },
+      { id: 'mia', name: 'Mia', nameEn: 'Mia', color: '#059669' },
+      { id: 'kai', name: '阿凱', nameEn: 'Kai', color: '#D97706' },
+      { id: 'yuki', name: 'Yuki', nameEn: 'Yuki', color: '#DB2777' }
+    ];
+  }
+
+  function defaultExpenses() {
+    return [
+      {
+        id: 'e1',
+        icon: '🛍️',
+        nameZh: '唐吉訶德 新宿藥妝退稅',
+        nameEn: 'Don Quijote Shinjuku Tax-Free',
+        currency: 'JPY',
+        amount: 18700,
+        taxMode: 'taxfree10',
+        useCard: true,
+        cardFee: 1.5,
+        cardReward: 3.0,
+        payer: 'mia',
+        splitMode: 'custom',
+        participants: ['yu', 'mia', 'kai', 'yuki'],
+        customShares: { yu: 900, mia: 1200, kai: 865, yuki: 635 }
+      },
+      {
+        id: 'e2',
+        icon: '🍢',
+        nameZh: '新宿 思出橫丁居酒屋',
+        nameEn: 'Shinjuku Omoide Izakaya',
+        currency: 'JPY',
+        amount: 14400,
+        taxMode: 'none',
+        useCard: false,
+        cardFee: 1.5,
+        cardReward: 3.0,
+        payer: 'yu',
+        splitMode: 'equal',
+        participants: ['yu', 'mia', 'kai', 'yuki'],
+        customShares: null
+      },
+      {
+        id: 'e3',
+        icon: '🚄',
+        nameZh: '京成 Skyliner 機場特快車票',
+        nameEn: 'Keisei Skyliner Express Tickets',
+        currency: 'JPY',
+        amount: 10320,
+        taxMode: 'none',
+        useCard: true,
+        cardFee: 1.5,
+        cardReward: 3.0,
+        payer: 'kai',
+        splitMode: 'equal',
+        participants: ['yu', 'mia', 'kai', 'yuki'],
+        customShares: null
+      },
+      {
+        id: 'e4',
+        icon: '🍜',
+        nameZh: '一蘭拉麵 澀谷店（3人）',
+        nameEn: 'Ichiran Ramen Shibuya (3 ppl)',
+        currency: 'JPY',
+        amount: 5400,
+        taxMode: 'none',
+        useCard: false,
+        cardFee: 1.5,
+        cardReward: 3.0,
+        payer: 'yu',
+        splitMode: 'equal',
+        participants: ['yu', 'mia', 'yuki'],
+        customShares: null
+      }
+    ];
+  }
+
+  function defaultRadarCart() {
+    return [
+      { id: 'r1', zh: '合利他命 EX Plus 270錠', en: 'Alinamin EX Plus', price: 4280 },
+      { id: 'r2', zh: '休足時間 18枚入', en: 'Kyusoku Jikan Pads', price: 780 }
+    ];
+  }
+
+  function defaultRates() {
+    return { JPY: 0.215, KRW: 0.0235, EUR: 34.8, USD: 32.2 };
+  }
+
+  /* Language initialization (webapp-kit priority order) */
+  const languageSelect = el('language');
+  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+  el('version').textContent = RELEASE;
+  languageSelect.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    languageSelect.add(new Option(text.name, code));
+  }
+
+  function activeLang() {
+    return langChoice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function isZh() {
+    const code = activeLang();
+    return code === 'zh-TW' || code === 'zh-CN';
+  }
+
+  function t(key) {
+    const code = activeLang();
+    return (messages[code] && messages[code][key]) || messages.en[key] || key;
+  }
+
+  /* Application State */
+  const state = {
+    tripTitle: '',
+    members: defaultMembers(),
+    rates: defaultRates(),
+    expenses: defaultExpenses(),
+    doneTransfers: {},
+    radarCart: defaultRadarCart(),
+    readOnly: false,
+    editingExpenseId: null,
+    activeMobileTab: 'add',
+    activeLeftTab: 'add',
+    form: {
+      currency: 'JPY',
+      taxMode: 'taxfree10',
+      useCard: true,
+      cardFee: 1.5,
+      cardReward: 3.0,
+      payer: 'mia',
+      splitMode: 'equal',
+      participants: ['yu', 'mia', 'kai', 'yuki'],
+      customShares: {}
+    }
+  };
+
+  let draftMembers = [];
+  let confirmCallback = null;
+  let toastTimer = null;
+
+  /* Safe Persistence */
+  function saveState() {
+    if (state.readOnly) return;
+    try {
+      const payload = {
+        v: 1,
+        tripTitle: state.tripTitle,
+        members: state.members,
+        rates: state.rates,
+        expenses: state.expenses,
+        doneTransfers: state.doneTransfers,
+        radarCart: state.radarCart
+      };
+      localStorage.setItem(STATE_KEY, JSON.stringify(payload));
+    } catch {}
+  }
+
+  function sanitizeMembers(raw) {
+    if (!Array.isArray(raw)) return null;
+    const clean = raw
+      .filter(m => m && typeof m.id === 'string' && typeof m.name === 'string' && m.name.trim())
+      .slice(0, MAX_TRAVELERS)
+      .map((m, i) => ({
+        id: m.id.slice(0, 24),
+        name: m.name.trim().slice(0, 20),
+        nameEn: typeof m.nameEn === 'string' && m.nameEn.trim() ? m.nameEn.trim().slice(0, 20) : m.name.trim().slice(0, 20),
+        color: /^#[0-9a-fA-F]{6}$/.test(m.color || '') ? m.color : PALETTE[i % PALETTE.length]
+      }));
+    return clean.length >= MIN_TRAVELERS ? clean : null;
+  }
+
+  function sanitizeRates(raw) {
+    const out = defaultRates();
+    if (!raw || typeof raw !== 'object') return out;
+    for (const cur of Object.keys(CURRENCY_META)) {
+      const val = Number(raw[cur]);
+      if (Number.isFinite(val) && val > 0 && val < 10000) out[cur] = val;
+    }
+    return out;
+  }
+
+  function sanitizeExpenses(raw, validMemberIds) {
+    if (!Array.isArray(raw)) return [];
+    const fallbackPayer = [...validMemberIds][0];
+    return raw
+      .filter(x => x && Number(x.amount) > 0 && Number.isFinite(Number(x.amount)))
+      .slice(0, 200)
+      .map((x, idx) => {
+        const cur = CURRENCY_META[x.currency] ? x.currency : 'JPY';
+        const taxMode = ['none', 'taxfree10', 'food8'].includes(x.taxMode) ? x.taxMode : 'none';
+        const payer = validMemberIds.has(x.payer) ? x.payer : fallbackPayer;
+        const ptsRaw = Array.isArray(x.participants) ? x.participants.filter(id => validMemberIds.has(id)) : [];
+        const participants = ptsRaw.length ? [...new Set(ptsRaw)] : [...validMemberIds];
+        let customShares = null;
+        if (x.splitMode === 'custom' && x.customShares && typeof x.customShares === 'object') {
+          customShares = {};
+          for (const id of validMemberIds) {
+            const v = Number(x.customShares[id]);
+            if (Number.isFinite(v) && v >= 0) customShares[id] = v;
+          }
+        }
+        const nameZh = typeof x.nameZh === 'string' && x.nameZh.trim() ? x.nameZh.trim().slice(0, 80) : 'Expense';
+        const nameEn = typeof x.nameEn === 'string' && x.nameEn.trim() ? x.nameEn.trim().slice(0, 80) : nameZh;
+        return {
+          id: typeof x.id === 'string' ? x.id.slice(0, 40) : 'e_' + idx,
+          icon: typeof x.icon === 'string' ? x.icon.slice(0, 4) : '🧾',
+          nameZh,
+          nameEn,
+          currency: cur,
+          amount: Number(x.amount),
+          taxMode,
+          useCard: !!x.useCard,
+          cardFee: Math.min(15, Math.max(0, Number(x.cardFee) || 0)),
+          cardReward: Math.min(25, Math.max(0, Number(x.cardReward) || 0)),
+          payer,
+          splitMode: x.splitMode === 'custom' && customShares ? 'custom' : 'equal',
+          participants,
+          customShares
+        };
+      });
+  }
+
+  function applyLoadedPayload(data) {
+    if (!data || typeof data !== 'object') return false;
+    const members = sanitizeMembers(data.members) || defaultMembers();
+    const validIds = new Set(members.map(m => m.id));
+    state.members = members;
+    state.tripTitle = typeof data.tripTitle === 'string' ? data.tripTitle.trim().slice(0, 50) : '';
+    state.rates = sanitizeRates(data.rates);
+    state.expenses = sanitizeExpenses(data.expenses, validIds);
+    state.doneTransfers = (data.doneTransfers && typeof data.doneTransfers === 'object' && !Array.isArray(data.doneTransfers))
+      ? Object.fromEntries(Object.entries(data.doneTransfers).filter(([, v]) => !!v).map(([k]) => [k, true]))
+      : {};
+    if (Array.isArray(data.radarCart)) {
+      state.radarCart = data.radarCart
+        .filter(item => item && Number(item.price) > 0)
+        .slice(0, 100)
+        .map((item, i) => ({
+          id: typeof item.id === 'string' ? item.id : 'r_' + i,
+          zh: String(item.zh || item.en || 'Item').slice(0, 60),
+          en: String(item.en || item.zh || 'Item').slice(0, 60),
+          price: Math.round(Number(item.price))
+        }));
+    }
+    state.form.payer = validIds.has(state.form.payer) ? state.form.payer : members[0].id;
+    state.form.participants = members.map(m => m.id);
+    state.form.customShares = {};
+    return true;
+  }
+
+  function loadLocalState() {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      applyLoadedPayload(parsed);
+    } catch {}
+  }
+
+  /* UTF-8 Safe Base64URL for #share= */
+  function encodeSharePayload(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  }
+
+  function decodeSharePayload(str) {
+    const b64 = str.replaceAll('-', '+').replaceAll('_', '/');
+    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+    const bin = atob(b64 + pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const json = new TextDecoder().decode(bytes);
+    return JSON.parse(json);
+  }
+
+  function tryLoadFromHash() {
+    const hash = location.hash || '';
+    if (!hash.startsWith('#share=')) return false;
+    try {
+      const raw = hash.slice(7);
+      const data = decodeSharePayload(raw);
+      if (data && Array.isArray(data.e)) {
+        const expanded = {
+          tripTitle: data.t || '',
+          members: Array.isArray(data.m)
+            ? data.m.map((m, i) => ({ id: m.i, name: m.n, nameEn: m.ne || m.n, color: m.c || PALETTE[i % PALETTE.length] }))
+            : defaultMembers(),
+          rates: data.r || defaultRates(),
+          expenses: data.e.map(x => ({
+            id: x.id,
+            icon: x.ic || '🧾',
+            nameZh: x.nz,
+            nameEn: x.ne || x.nz,
+            currency: x.c,
+            amount: x.a,
+            taxMode: x.tm,
+            useCard: !!x.uc,
+            cardFee: x.cf,
+            cardReward: x.cr,
+            payer: x.p,
+            splitMode: x.sm,
+            participants: x.pt,
+            customShares: x.cs || null
+          })),
+          doneTransfers: data.d || {},
+          radarCart: state.radarCart
+        };
+        if (applyLoadedPayload(expanded)) {
+          state.readOnly = true;
+          return true;
+        }
+      }
+    } catch {}
+    return false;
+  }
+
+  function buildShareHashUrl() {
+    const payload = {
+      t: state.tripTitle,
+      m: state.members.map(m => ({ i: m.id, n: m.name, ne: m.nameEn, c: m.color })),
+      r: state.rates,
+      d: state.doneTransfers,
+      e: state.expenses.map(x => ({
+        id: x.id,
+        ic: x.icon,
+        nz: x.nameZh,
+        ne: x.nameEn,
+        c: x.currency,
+        a: x.amount,
+        tm: x.taxMode,
+        uc: x.useCard ? 1 : 0,
+        cf: x.cardFee,
+        cr: x.cardReward,
+        p: x.payer,
+        sm: x.splitMode,
+        pt: x.participants,
+        cs: x.customShares
+      }))
+    };
+    const encoded = encodeSharePayload(payload);
+    const base = location.href.split('#')[0];
+    return base + '#share=' + encoded;
+  }
+
+  /* Calculations */
+  function calcExpenseMetrics(exp) {
+    const rate = state.rates[exp.currency] || CURRENCY_META[exp.currency]?.defaultRate || 0.215;
+    const meta = CURRENCY_META[exp.currency] || CURRENCY_META.JPY;
+    const rawForeign = Math.max(0, Number(exp.amount) || 0);
+    const rawTwd = rawForeign * rate;
+
+    let afterTaxForeign = rawForeign;
+    if (exp.taxMode === 'taxfree10') {
+      afterTaxForeign = rawForeign / (1 + meta.taxFreeRate);
+    } else if (exp.taxMode === 'food8') {
+      afterTaxForeign = rawForeign / (1 + meta.foodRate);
+    }
+
+    const taxSavedTwd = (rawForeign - afterTaxForeign) * rate;
+    const afterTaxTwd = afterTaxForeign * rate;
+
+    let cardDiffTwd = 0;
+    if (exp.useCard) {
+      const netBenefitPct = ((Number(exp.cardReward) || 0) - (Number(exp.cardFee) || 0)) / 100;
+      cardDiffTwd = afterTaxTwd * netBenefitPct;
+    }
+
+    const netTwd = Math.round(afterTaxTwd - cardDiffTwd);
+    const totalSavedTwd = Math.round(taxSavedTwd + Math.max(0, cardDiffTwd));
+
+    return {
+      rawTwd: Math.round(rawTwd),
+      taxSavedTwd: Math.round(taxSavedTwd),
+      cardDiffTwd: Math.round(cardDiffTwd),
+      netTwd,
+      totalSavedTwd
+    };
+  }
+
+  function computeSettlement() {
+    const paid = {};
+    const share = {};
+    state.members.forEach(m => { paid[m.id] = 0; share[m.id] = 0; });
+
+    let totalNetTwd = 0;
+    let totalSavedTwd = 0;
+
+    state.expenses.forEach(exp => {
+      const m = calcExpenseMetrics(exp);
+      totalNetTwd += m.netTwd;
+      totalSavedTwd += m.totalSavedTwd;
+
+      if (Object.hasOwn(paid, exp.payer)) paid[exp.payer] += m.netTwd;
+
+      if (exp.splitMode === 'custom' && exp.customShares) {
+        const sumCustom = state.members.reduce((acc, mem) => acc + (Number(exp.customShares[mem.id]) || 0), 0);
+        const scale = sumCustom > 0 ? m.netTwd / sumCustom : 1;
+        state.members.forEach(mem => {
+          const v = Number(exp.customShares[mem.id]) || 0;
+          if (v > 0) share[mem.id] += v * scale;
+        });
+      } else {
+        const pts = exp.participants.filter(pid => Object.hasOwn(share, pid));
+        const activePts = pts.length ? pts : state.members.map(x => x.id);
+        const per = m.netTwd / activePts.length;
+        activePts.forEach(pid => { share[pid] += per; });
+      }
+    });
+
+    const balances = state.members.map(mem => ({
+      id: mem.id,
+      paid: Math.round(paid[mem.id]),
+      share: Math.round(share[mem.id]),
+      net: Math.round(paid[mem.id] - share[mem.id])
+    }));
+
+    // Absorb ±1 TWD rounding drift into largest absolute balance so net sum === 0
+    const drift = balances.reduce((s, b) => s + b.net, 0);
+    if (drift !== 0 && balances.length > 0) {
+      const target = balances.reduce((best, cur) => Math.abs(cur.net) > Math.abs(best.net) ? cur : best, balances[0]);
+      target.net -= drift;
+    }
+
+    // Greedy min-cash-flow transfer matching
+    const creditors = balances.filter(b => b.net > 1).map(b => ({ id: b.id, amt: b.net })).sort((a, b) => b.amt - a.amt);
+    const debtors = balances.filter(b => b.net < -1).map(b => ({ id: b.id, amt: -b.net })).sort((a, b) => b.amt - a.amt);
+
+    const transfers = [];
+    let i = 0;
+    let j = 0;
+    while (i < debtors.length && j < creditors.length) {
+      const pay = Math.min(debtors[i].amt, creditors[j].amt);
+      if (pay >= 1) {
+        transfers.push({
+          key: debtors[i].id + '->' + creditors[j].id,
+          from: debtors[i].id,
+          to: creditors[j].id,
+          amount: Math.round(pay)
+        });
+      }
+      debtors[i].amt -= pay;
+      creditors[j].amt -= pay;
+      if (debtors[i].amt < 1) i++;
+      if (creditors[j].amt < 1) j++;
+    }
+
+    return { totalNetTwd, totalSavedTwd, balances, transfers };
+  }
+
+  /* Helpers */
+  function memberObj(id) {
+    return state.members.find(m => m.id === id) || state.members[0];
+  }
+
+  function memberName(id) {
+    const m = memberObj(id);
+    if (!m) return id;
+    return isZh() ? m.name : (m.nameEn || m.name);
+  }
+
+  function memberInitial(m) {
+    const label = isZh() ? m.name : (m.nameEn || m.name);
+    return Array.from(label.trim())[0]?.toUpperCase() || '?';
+  }
+
+  function currentTripTitle() {
+    return state.tripTitle || t('defaultTripTitle');
+  }
+
+  function fmtTwd(n) {
+    return 'NT$' + Math.round(n).toLocaleString('en-US');
+  }
+
+  function fmtForeign(cur, amt) {
+    const sym = CURRENCY_META[cur]?.symbol || '';
+    const num = Number(amt) || 0;
+    const formatted = Number.isInteger(num) ? num.toLocaleString('en-US') : num.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    return sym + formatted;
+  }
+
+  function showToast(msg) {
+    const toast = el('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function createAvatar(m) {
+    const span = document.createElement('span');
+    span.className = 'avatar';
+    span.style.background = m.color;
+    span.textContent = memberInitial(m);
+    return span;
+  }
+
+  function makeEl(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  /* Translation & Header */
+  function translateStatic() {
+    const code = activeLang();
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('pageTitle');
+    languageSelect.options[0].textContent = t('auto');
+    languageSelect.value = langChoice || 'auto';
+    languageSelect.setAttribute('aria-label', t('language'));
+    el('help').setAttribute('aria-label', t('help'));
+    el('close').setAttribute('aria-label', t('close'));
+    el('moreApps')?.setAttribute('aria-label', t('moreAppsAria'));
+    el('expName').placeholder = t('itemPlaceholder');
+    el('radarItemName').placeholder = t('radarCustomPh');
+    el('radarItemPrice').placeholder = t('radarPricePh');
+    el('newTravelerInput').placeholder = t('newTravelerPh');
+    document.querySelectorAll('[data-text]').forEach(node => {
+      node.textContent = t(node.dataset.text);
+    });
+    el('addFormTitle').textContent = state.editingExpenseId ? t('editTitle') : t('addTitle');
+    el('submitExpenseText').textContent = state.editingExpenseId ? t('btnSaveEdit') : t('btnAddExpense');
+    el('cancelEditBtn').hidden = !state.editingExpenseId;
+  }
+
+  function renderHeader() {
+    const cur = state.form.currency;
+    el('rateBtn').textContent = cur + ' ' + state.rates[cur];
+    el('liveRateLabel').textContent = '1 ' + cur + ' = ' + state.rates[cur] + ' TWD';
+    el('tripTitle').textContent = currentTripTitle();
+
+    const row = el('headerMembers');
+    row.replaceChildren();
+    state.members.forEach(m => {
+      const chip = makeEl('span', 'member-chip');
+      chip.append(createAvatar(m), makeEl('span', '', memberName(m.id)));
+      row.append(chip);
+    });
+
+    el('readonlyBanner').classList.toggle('show', state.readOnly);
+  }
+
+  function renderQuickChips() {
+    const wrap = el('quickChips');
+    wrap.replaceChildren();
+    QUICK_PRESETS.forEach(p => {
+      const label = isZh() ? p.zh : p.en;
+      const btn = makeEl('button', 'chip-btn', p.icon + ' ' + label);
+      btn.type = 'button';
+      btn.onclick = () => {
+        el('expName').value = label;
+        el('expName').focus();
+      };
+      wrap.append(btn);
+    });
+  }
+
+  function renderMemberSelectors() {
+    const payerGrid = el('payerGrid');
+    payerGrid.replaceChildren();
+    state.members.forEach(m => {
+      const btn = makeEl('button', 'member-pick' + (state.form.payer === m.id ? ' active' : ''));
+      btn.type = 'button';
+      btn.append(createAvatar(m), makeEl('span', '', memberName(m.id)));
+      btn.onclick = () => {
+        state.form.payer = m.id;
+        renderMemberSelectors();
+      };
+      payerGrid.append(btn);
+    });
+
+    const splitGrid = el('splitGrid');
+    splitGrid.style.display = state.form.splitMode === 'equal' ? 'grid' : 'none';
+    splitGrid.replaceChildren();
+    state.members.forEach(m => {
+      const active = state.form.participants.includes(m.id);
+      const btn = makeEl('button', 'member-pick' + (active ? ' active' : ''));
+      btn.type = 'button';
+      const av = createAvatar(m);
+      if (!active) av.style.opacity = '0.42';
+      btn.append(av, makeEl('span', '', memberName(m.id)));
+      btn.onclick = () => {
+        const idx = state.form.participants.indexOf(m.id);
+        if (idx >= 0) {
+          if (state.form.participants.length > 1) state.form.participants.splice(idx, 1);
+        } else {
+          state.form.participants.push(m.id);
+        }
+        renderMemberSelectors();
+        renderReceiptPreview();
+      };
+      splitGrid.append(btn);
+    });
+
+    el('splitEqualBtn').classList.toggle('active', state.form.splitMode === 'equal');
+    el('splitCustomBtn').classList.toggle('active', state.form.splitMode === 'custom');
+    renderCustomSplitInputs();
+  }
+
+  function getLiveFormExpense() {
+    return {
+      currency: state.form.currency,
+      amount: parseFloat(el('expAmount').value) || 0,
+      taxMode: state.form.taxMode,
+      useCard: state.form.useCard,
+      cardFee: parseFloat(el('cardFeeInput').value) || 0,
+      cardReward: parseFloat(el('cardRewardInput').value) || 0
+    };
+  }
+
+  function renderCustomSplitInputs() {
+    const list = el('customSplitList');
+    const show = state.form.splitMode === 'custom';
+    list.classList.toggle('show', show);
+    if (!show) return;
+
+    const metrics = calcExpenseMetrics(getLiveFormExpense());
+    if (Object.keys(state.form.customShares).length === 0) {
+      const base = Math.floor(metrics.netTwd / state.members.length);
+      let rem = metrics.netTwd - base * state.members.length;
+      state.members.forEach(m => {
+        state.form.customShares[m.id] = base + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+      });
+    }
+
+    list.replaceChildren();
+    state.members.forEach(m => {
+      const row = makeEl('div', 'custom-split-row');
+      const left = makeEl('span');
+      left.style.display = 'flex';
+      left.style.alignItems = 'center';
+      left.style.gap = '6px';
+      left.append(createAvatar(m), makeEl('span', '', memberName(m.id)));
+      const inp = makeEl('input', 'num');
+      inp.type = 'number';
+      inp.inputMode = 'decimal';
+      inp.min = '0';
+      inp.value = String(state.form.customShares[m.id] ?? 0);
+      inp.setAttribute('aria-label', memberName(m.id) + ' TWD');
+      inp.oninput = () => {
+        state.form.customShares[m.id] = Math.max(0, Number(inp.value) || 0);
+        updateCustomDiff(metrics.netTwd);
+      };
+      row.append(left, inp);
+      list.append(row);
+    });
+    const diff = makeEl('div', 'custom-diff num');
+    diff.id = 'customDiffText';
+    list.append(diff);
+    updateCustomDiff(metrics.netTwd);
+  }
+
+  function updateCustomDiff(targetTwd) {
+    const diffEl = el('customDiffText');
+    if (!diffEl) return;
+    const sum = state.members.reduce((s, m) => s + (Number(state.form.customShares[m.id]) || 0), 0);
+    const diff = targetTwd - sum;
+    if (Math.abs(diff) <= 1) {
+      diffEl.style.color = 'var(--emerald)';
+      diffEl.textContent = isZh() ? '✓ 金額已分配完畢' : '✓ Fully allocated';
+    } else if (diff > 0) {
+      diffEl.style.color = 'var(--amber)';
+      diffEl.textContent = isZh() ? '尚餘 ' + fmtTwd(diff) + ' 未分配' : fmtTwd(diff) + ' remaining';
+    } else {
+      diffEl.style.color = 'var(--rose)';
+      diffEl.textContent = isZh() ? '超出 ' + fmtTwd(-diff) : 'Exceeded by ' + fmtTwd(-diff);
+    }
+  }
+
+  function renderReceiptPreview() {
+    const draft = getLiveFormExpense();
+    const m = calcExpenseMetrics(draft);
+    const meta = CURRENCY_META[draft.currency] || CURRENCY_META.JPY;
+
+    el('recOrig').textContent = fmtTwd(m.rawTwd);
+    const taxRow = el('recTaxRow');
+    taxRow.style.display = m.taxSavedTwd > 0 ? 'flex' : 'none';
+    el('recTaxSaved').textContent = '-' + fmtTwd(m.taxSavedTwd);
+
+    const cardRow = el('recCardRow');
+    cardRow.style.display = draft.useCard ? 'flex' : 'none';
+    const cardLabel = el('recCardLabel');
+    if (m.cardDiffTwd >= 0) {
+      cardRow.className = 'receipt-row savings';
+      cardLabel.textContent = t('recCardSaved');
+      el('recCardSaved').textContent = '-' + fmtTwd(m.cardDiffTwd);
+    } else {
+      cardRow.className = 'receipt-row fee';
+      cardLabel.textContent = t('recCardFee');
+      el('recCardSaved').textContent = '+' + fmtTwd(-m.cardDiffTwd);
+    }
+
+    el('recNet').textContent = fmtTwd(m.netTwd);
+
+    const count = Math.max(1, state.form.participants.length);
+    const per = Math.round(m.netTwd / count);
+    el('recPerPerson').textContent = state.form.splitMode === 'equal'
+      ? (isZh() ? count + ' 人平分 ≈ ' + fmtTwd(per) + ' / 人' : 'Split by ' + count + ' ≈ ' + fmtTwd(per) + ' ea')
+      : t('splitCustom');
+
+    const note = el('taxFormulaNote');
+    if (draft.taxMode === 'taxfree10') note.textContent = '÷ ' + (1 + meta.taxFreeRate).toFixed(2);
+    else if (draft.taxMode === 'food8') note.textContent = '÷ ' + (1 + meta.foodRate).toFixed(2);
+    else note.textContent = '';
+
+    const netPct = (draft.cardReward - draft.cardFee).toFixed(1);
+    el('cardSummaryDesc').textContent = isZh()
+      ? '手續費 ' + draft.cardFee + '% vs 回饋 ' + draft.cardReward + '% → ' + (Number(netPct) >= 0 ? '淨賺 ' + netPct + '%' : '淨扣 ' + Math.abs(Number(netPct)) + '%')
+      : 'Fee ' + draft.cardFee + '% vs Reward ' + draft.cardReward + '% → Net ' + (Number(netPct) >= 0 ? '+' + netPct + '%' : netPct + '%');
+
+    if (state.form.splitMode === 'custom') updateCustomDiff(m.netTwd);
+  }
+
+  function renderRadar() {
+    const total = state.radarCart.reduce((s, item) => s + item.price, 0);
+    const pct = Math.min(100, Math.round((total / TAX_FREE_THRESHOLD_JPY) * 100));
+    const reached = total >= TAX_FREE_THRESHOLD_JPY;
+    const diff = Math.max(0, TAX_FREE_THRESHOLD_JPY - total);
+    const estTaxSavedJpy = Math.round(total - total / 1.1);
+    const estTaxSavedTwd = Math.round(estTaxSavedJpy * state.rates.JPY);
+
+    el('radarStatusBox').classList.toggle('reached', reached);
+    el('radarTotalVal').textContent = fmtForeign('JPY', total);
+    el('radarFill').style.width = pct + '%';
+
+    const badge = el('mobileRadarBadge');
+    if (reached) {
+      el('radarStatusText').textContent = isZh()
+        ? '已達日本免稅門檻！可結帳退稅'
+        : 'Tax-Free Unlocked! Ready to checkout';
+      el('radarHintLeft').textContent = isZh()
+        ? '免稅現省 ¥' + estTaxSavedJpy.toLocaleString('en-US') + '（約 ' + fmtTwd(estTaxSavedTwd) + '）'
+        : 'Est. refund ¥' + estTaxSavedJpy.toLocaleString('en-US') + ' (~' + fmtTwd(estTaxSavedTwd) + ')';
+      el('radarHintRight').textContent = '100% ✓';
+      badge.textContent = '✓';
+      badge.style.background = 'var(--emerald)';
+    } else {
+      el('radarStatusText').textContent = isZh()
+        ? '尚差 ¥' + diff.toLocaleString('en-US') + ' 達免稅門檻！'
+        : '¥' + diff.toLocaleString('en-US') + ' away from tax-free!';
+      el('radarHintLeft').textContent = isZh() ? '門檻：¥5,500（含稅）' : 'Threshold: ¥5,500 (tax-incl)';
+      el('radarHintRight').textContent = pct + '%';
+      badge.textContent = '!';
+      badge.style.background = 'var(--amber)';
+    }
+
+    const qGrid = el('donkiQuickGrid');
+    qGrid.replaceChildren();
+    DONKI_QUICK.forEach(item => {
+      const btn = makeEl('button', 'donki-item-btn');
+      btn.type = 'button';
+      const label = isZh() ? item.zh : item.en;
+      btn.append(
+        makeEl('span', 'donki-item-name', '＋ ' + label),
+        makeEl('span', 'donki-item-price num', '¥' + item.price)
+      );
+      btn.onclick = () => {
+        state.radarCart.push({ id: 'r' + Date.now() + Math.random().toString(36).slice(2, 6), zh: item.zh, en: item.en, price: item.price });
+        saveState();
+        renderRadar();
+      };
+      qGrid.append(btn);
+    });
+
+    const cList = el('radarCartList');
+    cList.replaceChildren();
+    if (state.radarCart.length === 0) {
+      cList.append(makeEl('div', 'empty-state', isZh() ? '購物籃是空的，點上方小物加入！' : 'Basket is empty. Tap items above to add!'));
+      return;
+    }
+    state.radarCart.forEach(item => {
+      const row = makeEl('div', 'cart-row');
+      row.append(makeEl('span', '', isZh() ? item.zh : item.en));
+      const right = makeEl('div', 'cart-row-right');
+      const price = makeEl('span', 'num', '¥' + item.price.toLocaleString('en-US'));
+      price.style.fontWeight = '800';
+      const del = makeEl('button', 'cart-del', '✕');
+      del.type = 'button';
+      del.setAttribute('aria-label', t('deleteBtn'));
+      del.onclick = () => {
+        state.radarCart = state.radarCart.filter(x => x.id !== item.id);
+        saveState();
+        renderRadar();
+      };
+      right.append(price, del);
+      row.append(right);
+      cList.append(row);
+    });
+  }
+
+  function renderSettlementAndLedger() {
+    const res = computeSettlement();
+    const n = state.members.length;
+    const perPerson = n > 0 ? Math.round(res.totalNetTwd / n) : 0;
+    const maxPairs = Math.floor((n * (n - 1)) / 2);
+
+    el('kpiTotal').textContent = fmtTwd(res.totalNetTwd);
+    el('kpiCount').textContent = isZh()
+      ? state.expenses.length + ' 筆消費'
+      : state.expenses.length + ' expense' + (state.expenses.length === 1 ? '' : 's');
+    el('kpiSaved').textContent = '+' + fmtTwd(res.totalSavedTwd);
+    el('kpiPerPerson').textContent = fmtTwd(perPerson);
+    el('kpiTransferHint').textContent = isZh()
+      ? '只需轉帳 ' + res.transfers.length + ' 筆'
+      : res.transfers.length + ' transfer' + (res.transfers.length === 1 ? '' : 's');
+
+    el('settleCountBadge').textContent = isZh()
+      ? '只需轉帳 ' + res.transfers.length + ' 筆'
+      : res.transfers.length + ' Transfer' + (res.transfers.length === 1 ? '' : 's');
+    el('mobileSettleBadge').textContent = String(res.transfers.length);
+    el('ledgerCountTag').textContent = isZh()
+      ? state.expenses.length + ' 筆'
+      : state.expenses.length + ' item' + (state.expenses.length === 1 ? '' : 's');
+
+    el('settleHeadline').textContent = res.transfers.length === 0
+      ? t('allSettled')
+      : (isZh()
+        ? '只需轉帳 ' + res.transfers.length + ' 筆就全團結清！'
+        : 'Only ' + res.transfers.length + ' transfer' + (res.transfers.length === 1 ? '' : 's') + ' to settle the whole group!');
+    el('settleCompare').textContent = isZh()
+      ? n + ' 人原最多需 ' + maxPairs + ' 筆互轉，已自動合併抵銷'
+      : 'Optimized from up to ' + maxPairs + ' pairwise transfers';
+
+    // Balances
+    const balGrid = el('balancesGrid');
+    balGrid.replaceChildren();
+    res.balances.forEach(b => {
+      const m = memberObj(b.id);
+      const card = makeEl('div', 'bal-card');
+      const nameRow = makeEl('div', 'bal-name');
+      nameRow.append(createAvatar(m), makeEl('span', '', memberName(m.id)));
+      const cls = b.net > 1 ? 'pos' : (b.net < -1 ? 'neg' : 'zero');
+      const txt = b.net > 1 ? '+' + fmtTwd(b.net) : (b.net < -1 ? '-' + fmtTwd(-b.net) : t('settledTag'));
+      card.append(
+        nameRow,
+        makeEl('div', 'bal-val num ' + cls, txt),
+        makeEl('div', 'bal-sub num', t('paidLabel') + ' ' + fmtTwd(b.paid))
+      );
+      balGrid.append(card);
+    });
+
+    // Transfers
+    const tList = el('transferList');
+    tList.replaceChildren();
+    if (res.transfers.length === 0) {
+      tList.append(makeEl('div', 'empty-state', t('allSettled')));
+    } else {
+      res.transfers.forEach(tr => {
+        const fromM = memberObj(tr.from);
+        const toM = memberObj(tr.to);
+        const isDone = !!state.doneTransfers[tr.key];
+        const card = makeEl('div', 'transfer-card' + (isDone ? ' done' : ''));
+        const flow = makeEl('div', 'transfer-flow');
+        flow.append(
+          createAvatar(fromM),
+          makeEl('span', '', memberName(tr.from)),
+          makeEl('span', 'transfer-arrow', '→'),
+          createAvatar(toM),
+          makeEl('span', '', memberName(tr.to))
+        );
+        const right = makeEl('div', 'transfer-right');
+        const chk = makeEl('button', 'done-check', '✓');
+        chk.type = 'button';
+        chk.setAttribute('aria-pressed', String(isDone));
+        chk.setAttribute('aria-label', memberName(tr.from) + ' → ' + memberName(tr.to) + ' ' + t('settledTag'));
+        chk.onclick = () => {
+          state.doneTransfers[tr.key] = !state.doneTransfers[tr.key];
+          saveState();
+          renderSettlementAndLedger();
+        };
+        right.append(makeEl('span', 'transfer-amt num', fmtTwd(tr.amount)), chk);
+        card.append(flow, right);
+        tList.append(card);
+      });
+    }
+
+    // Expense Ledger
+    const eList = el('expenseList');
+    eList.replaceChildren();
+    if (state.expenses.length === 0) {
+      eList.append(makeEl('div', 'empty-state', isZh() ? '目前沒有消費紀錄，請從左側「記一筆」新增！' : 'No expenses yet. Add your first expense!'));
+      return;
+    }
+
+    state.expenses.forEach(exp => {
+      const m = calcExpenseMetrics(exp);
+      const item = makeEl('div', 'expense-item');
+      const left = makeEl('div', 'exp-left');
+      left.append(makeEl('div', 'exp-icon', exp.icon || '🧾'));
+      const info = makeEl('div', 'exp-info');
+      const title = isZh() ? (exp.nameZh || exp.nameEn) : (exp.nameEn || exp.nameZh);
+      info.append(makeEl('div', 'exp-title', title));
+      const meta = makeEl('div', 'exp-meta');
+      meta.append(makeEl('span', '', memberName(exp.payer) + ' ' + t('paidLabel')));
+      if (exp.taxMode === 'taxfree10') meta.append(makeEl('span', 'tag tag-emerald', t('taxFree10')));
+      else if (exp.taxMode === 'food8') meta.append(makeEl('span', 'tag tag-emerald', t('taxFood8')));
+      if (exp.useCard) meta.append(makeEl('span', 'tag tag-blue num', '💳 ' + exp.cardReward + '%'));
+      else meta.append(makeEl('span', 'tag tag-gray', t('cashTag')));
+      const splitLabel = exp.splitMode === 'custom'
+        ? t('splitCustom')
+        : (exp.participants.length + (isZh() ? ' 人平分' : ' split'));
+      meta.append(makeEl('span', 'tag tag-gray', splitLabel));
+      info.append(meta);
+      left.append(info);
+
+      const right = makeEl('div', 'exp-right');
+      right.append(
+        makeEl('div', 'exp-twd num', fmtTwd(m.netTwd)),
+        makeEl('div', 'exp-orig num', fmtForeign(exp.currency, exp.amount))
+      );
+      if (!state.readOnly) {
+        const actions = makeEl('div', 'exp-actions');
+        const editBtn = makeEl('button', 'exp-act edit', t('editBtn'));
+        editBtn.type = 'button';
+        editBtn.onclick = () => startEditExpense(exp);
+        const delBtn = makeEl('button', 'exp-act del', t('deleteBtn'));
+        delBtn.type = 'button';
+        delBtn.onclick = () => {
+          if (state.editingExpenseId === exp.id) cancelEdit();
+          state.expenses = state.expenses.filter(x => x.id !== exp.id);
+          saveState();
+          renderSettlementAndLedger();
+          showToast(t('toastDeleted'));
+        };
+        actions.append(editBtn, delBtn);
+        right.append(actions);
+      }
+
+      item.append(left, right);
+      eList.append(item);
+    });
+  }
+
+  function startEditExpense(exp) {
+    state.editingExpenseId = exp.id;
+    el('expName').value = isZh() ? (exp.nameZh || exp.nameEn) : (exp.nameEn || exp.nameZh);
+    state.form.currency = exp.currency;
+    el('expCurrency').value = exp.currency;
+    el('expAmount').value = String(exp.amount);
+    state.form.taxMode = exp.taxMode;
+    state.form.useCard = exp.useCard;
+    state.form.cardFee = exp.cardFee;
+    state.form.cardReward = exp.cardReward;
+    el('cardFeeInput').value = String(exp.cardFee);
+    el('cardRewardInput').value = String(exp.cardReward);
+    state.form.payer = exp.payer;
+    state.form.splitMode = exp.splitMode;
+    state.form.participants = exp.participants.slice();
+    state.form.customShares = exp.customShares ? { ...exp.customShares } : {};
+    syncTaxAndCardControls();
+    state.activeLeftTab = 'add';
+    state.activeMobileTab = 'add';
+    syncTabs();
+    translateStatic();
+    renderHeader();
+    renderMemberSelectors();
+    renderReceiptPreview();
+    el('expName').focus();
+  }
+
+  function cancelEdit() {
+    state.editingExpenseId = null;
+    el('expName').value = '';
+    state.form.customShares = {};
+    translateStatic();
+  }
+
+  function syncTaxAndCardControls() {
+    document.querySelectorAll('#taxSegmented .seg-btn').forEach(b => {
+      const match = b.dataset.tax === state.form.taxMode;
+      b.classList.toggle('active', match);
+      b.classList.toggle('tax-active', match && state.form.taxMode !== 'none');
+    });
+    el('cardToggleBox').classList.toggle('active', state.form.useCard);
+    el('cardToggleHead').setAttribute('aria-expanded', String(state.form.useCard));
+  }
+
+  function syncTabs() {
+    const isDesktop = window.innerWidth >= 940;
+    const paneAdd = el('paneAdd');
+    const paneRadar = el('paneRadar');
+    const paneSettle = el('paneSettle');
+
+    if (isDesktop) {
+      paneAdd.classList.remove('pane-hidden-mobile');
+      paneRadar.classList.remove('pane-hidden-mobile');
+      paneSettle.classList.remove('pane-hidden-mobile');
+      paneAdd.style.display = state.activeLeftTab === 'add' ? 'block' : 'none';
+      paneRadar.style.display = state.activeLeftTab === 'radar' ? 'block' : 'none';
+    } else {
+      paneAdd.style.display = 'block';
+      paneRadar.style.display = 'block';
+      paneAdd.classList.toggle('pane-hidden-mobile', state.activeMobileTab !== 'add');
+      paneRadar.classList.toggle('pane-hidden-mobile', state.activeMobileTab !== 'radar');
+      paneSettle.classList.toggle('pane-hidden-mobile', state.activeMobileTab !== 'settle');
+    }
+
+    document.querySelectorAll('.desktop-tab-btn').forEach(b => {
+      const active = b.dataset.leftTab === state.activeLeftTab;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.mobile-tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mobileTab === state.activeMobileTab);
+    });
+  }
+
+  /* LINE Export */
+  function buildLineText() {
+    const res = computeSettlement();
+    const lines = [];
+    if (isZh()) {
+      lines.push('【' + currentTripTitle() + '】TripTax 結算清單');
+      lines.push('━━━━━━━━━━━━━━');
+      lines.push('全團實付淨額：' + fmtTwd(res.totalNetTwd) + '（' + state.expenses.length + ' 筆）');
+      lines.push('退稅＋刷卡共省：' + fmtTwd(res.totalSavedTwd));
+      lines.push('');
+      lines.push('最少轉帳方案（只需 ' + res.transfers.length + ' 筆全團結清）：');
+      if (res.transfers.length === 0) {
+        lines.push('  ✓ 全團已結清，無需轉帳！');
+      } else {
+        res.transfers.forEach((tr, i) => {
+          lines.push('  ' + (i + 1) + '. ' + memberName(tr.from) + ' → ' + memberName(tr.to) + '：' + fmtTwd(tr.amount));
+        });
+      }
+      lines.push('━━━━━━━━━━━━━━');
+      lines.push('由 TripTax 免註冊旅遊分帳產生');
+    } else {
+      lines.push('[' + currentTripTitle() + '] TripTax Settlement');
+      lines.push('━━━━━━━━━━━━━━');
+      lines.push('Net Group Spend: ' + fmtTwd(res.totalNetTwd) + ' (' + state.expenses.length + ' items)');
+      lines.push('Tax-Free + Card Saved: ' + fmtTwd(res.totalSavedTwd));
+      lines.push('');
+      lines.push('Min-Transfer Plan (' + res.transfers.length + ' transfer' + (res.transfers.length === 1 ? '' : 's') + '):');
+      if (res.transfers.length === 0) {
+        lines.push('  ✓ Everyone is settled!');
+      } else {
+        res.transfers.forEach((tr, i) => {
+          lines.push('  ' + (i + 1) + '. ' + memberName(tr.from) + ' → ' + memberName(tr.to) + ': ' + fmtTwd(tr.amount));
+        });
+      }
+      lines.push('━━━━━━━━━━━━━━');
+      lines.push('Generated with TripTax');
+    }
+    return lines.join('\n');
+  }
+
+  /* Trip & Travelers Modal */
+  function openTripModal() {
+    if (state.readOnly) {
+      showToast(t('toastReadonly'));
+      return;
+    }
+    el('tripTitleInput').value = currentTripTitle();
+    draftMembers = state.members.map(m => ({ ...m }));
+    renderTravelerEditList();
+    el('tripModal').classList.add('show');
+  }
+
+  function renderTravelerEditList() {
+    const wrap = el('travelerEditList');
+    wrap.replaceChildren();
+    draftMembers.forEach((m, idx) => {
+      const row = makeEl('div', 'traveler-edit-row');
+      row.append(createAvatar(m));
+      const inp = makeEl('input', 'input');
+      inp.type = 'text';
+      inp.maxLength = 20;
+      inp.value = isZh() ? m.name : (m.nameEn || m.name);
+      inp.setAttribute('aria-label', 'Traveler ' + (idx + 1));
+      inp.oninput = () => {
+        const val = inp.value.trim();
+        m.name = val;
+        m.nameEn = val;
+      };
+      const del = makeEl('button', 'cart-del', '✕');
+      del.type = 'button';
+      del.setAttribute('aria-label', t('deleteBtn'));
+      del.onclick = () => {
+        if (draftMembers.length <= MIN_TRAVELERS) {
+          showToast(t('toastErrMemberMin'));
+          return;
+        }
+        const used = state.expenses.some(e =>
+          e.payer === m.id ||
+          e.participants.includes(m.id) ||
+          (e.customShares && Number(e.customShares[m.id]) > 0)
+        );
+        if (used) {
+          showToast(t('toastErrMemberInUse'));
+          return;
+        }
+        draftMembers = draftMembers.filter(x => x.id !== m.id);
+        renderTravelerEditList();
+      };
+      row.append(inp, del);
+      wrap.append(row);
+    });
+  }
+
+  function openConfirm(title, body, onConfirm) {
+    el('confirmTitle').textContent = title;
+    el('confirmBody').textContent = body;
+    confirmCallback = onConfirm;
+    el('confirmModal').classList.add('show');
+  }
+
+  function closeAllModals() {
+    ['lineModal', 'shareUrlModal', 'rateModal', 'tripModal', 'confirmModal'].forEach(id => {
+      el(id).classList.remove('show');
+    });
+  }
+
+  /* Update safety guard for site.js */
+  window.triptaxCanApplyUpdate = () => {
+    const anyModal = ['lineModal', 'shareUrlModal', 'rateModal', 'tripModal', 'confirmModal'].some(id => el(id).classList.contains('show'));
+    return !state.editingExpenseId && !anyModal;
+  };
+
+  /* Bind Events */
+  function bindEvents() {
+    languageSelect.onchange = () => {
+      langChoice = matchLanguage(languageSelect.value);
+      try {
+        if (langChoice) localStorage.setItem(LANG_KEY, langChoice);
+        else localStorage.removeItem(LANG_KEY);
+      } catch {}
+      if (location.protocol !== 'file:') {
+        const url = new URL(location.href);
+        url.searchParams.delete('lang');
+        history.replaceState(history.state, '', url);
+      }
+      renderAll();
+    };
+    window.addEventListener('languagechange', () => { if (!langChoice) renderAll(); });
+
+    el('help').onclick = () => el('helpDialog').showModal();
+
+    el('cloneEditBtn').onclick = () => {
+      state.readOnly = false;
+      if (location.protocol !== 'file:' && location.hash.startsWith('#share=')) {
+        history.replaceState(history.state, '', location.href.split('#')[0]);
+      }
+      saveState();
+      renderAll();
+      showToast(t('toastCloned'));
+    };
+
+    el('manageTripBtn').onclick = openTripModal;
+
+    el('resetDemoBtn').onclick = () => {
+      openConfirm(t('confirmResetTitle'), t('confirmResetBody'), () => {
+        state.readOnly = false;
+        state.editingExpenseId = null;
+        state.tripTitle = '';
+        state.members = defaultMembers();
+        state.rates = defaultRates();
+        state.expenses = defaultExpenses();
+        state.doneTransfers = {};
+        state.radarCart = defaultRadarCart();
+        state.form.payer = 'mia';
+        state.form.participants = state.members.map(m => m.id);
+        state.form.customShares = {};
+        if (location.protocol !== 'file:' && location.hash.startsWith('#share=')) {
+          history.replaceState(history.state, '', location.href.split('#')[0]);
+        }
+        saveState();
+        renderAll();
+        showToast(t('toastReset'));
+      });
+    };
+
+    document.querySelectorAll('.desktop-tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.activeLeftTab = btn.dataset.leftTab;
+        syncTabs();
+      };
+    });
+
+    document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.activeMobileTab = btn.dataset.mobileTab;
+        syncTabs();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    });
+
+    window.addEventListener('resize', syncTabs);
+
+    el('expCurrency').onchange = e => {
+      state.form.currency = CURRENCY_META[e.target.value] ? e.target.value : 'JPY';
+      renderHeader();
+      renderReceiptPreview();
+    };
+
+    el('expAmount').oninput = () => {
+      state.form.customShares = {};
+      renderReceiptPreview();
+      if (state.form.splitMode === 'custom') renderCustomSplitInputs();
+    };
+
+    document.querySelectorAll('#taxSegmented .seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.form.taxMode = btn.dataset.tax;
+        syncTaxAndCardControls();
+        state.form.customShares = {};
+        renderReceiptPreview();
+        if (state.form.splitMode === 'custom') renderCustomSplitInputs();
+      };
+    });
+
+    el('cardToggleHead').onclick = () => {
+      state.form.useCard = !state.form.useCard;
+      syncTaxAndCardControls();
+      state.form.customShares = {};
+      renderReceiptPreview();
+      if (state.form.splitMode === 'custom') renderCustomSplitInputs();
+    };
+
+    ['cardFeeInput', 'cardRewardInput'].forEach(id => {
+      el(id).oninput = () => {
+        state.form.cardFee = Math.min(15, Math.max(0, parseFloat(el('cardFeeInput').value) || 0));
+        state.form.cardReward = Math.min(25, Math.max(0, parseFloat(el('cardRewardInput').value) || 0));
+        renderReceiptPreview();
+      };
+    });
+
+    el('splitEqualBtn').onclick = () => {
+      state.form.splitMode = 'equal';
+      renderMemberSelectors();
+      renderReceiptPreview();
+    };
+
+    el('splitCustomBtn').onclick = () => {
+      state.form.splitMode = 'custom';
+      state.form.customShares = {};
+      renderMemberSelectors();
+      renderReceiptPreview();
+    };
+
+    el('cancelEditBtn').onclick = () => {
+      cancelEdit();
+      renderReceiptPreview();
+    };
+
+    el('submitExpenseBtn').onclick = () => {
+      if (state.readOnly) {
+        showToast(t('toastReadonly'));
+        return;
+      }
+      const amount = parseFloat(el('expAmount').value) || 0;
+      if (amount <= 0) {
+        showToast(t('toastErrAmount'));
+        el('expAmount').focus();
+        return;
+      }
+      if (state.form.splitMode === 'equal' && state.form.participants.length === 0) {
+        showToast(t('toastErrSplit'));
+        return;
+      }
+      const draft = getLiveFormExpense();
+      const metrics = calcExpenseMetrics(draft);
+      let customCopy = null;
+      if (state.form.splitMode === 'custom') {
+        const sum = state.members.reduce((s, m) => s + (Number(state.form.customShares[m.id]) || 0), 0);
+        if (Math.abs(sum - metrics.netTwd) > 2) {
+          showToast(t('toastErrCustom'));
+          return;
+        }
+        customCopy = { ...state.form.customShares };
+      }
+
+      const rawName = el('expName').value.trim();
+      const fallbackName = isZh() ? '旅遊消費' : 'Trip Expense';
+      const name = rawName || fallbackName;
+      const icon = draft.taxMode !== 'none' ? '🛍️' : (draft.currency === 'JPY' ? '🗾' : '✈️');
+
+      const record = {
+        id: state.editingExpenseId || ('e' + Date.now() + Math.random().toString(36).slice(2, 5)),
+        icon,
+        nameZh: name,
+        nameEn: name,
+        currency: draft.currency,
+        amount,
+        taxMode: draft.taxMode,
+        useCard: draft.useCard,
+        cardFee: draft.cardFee,
+        cardReward: draft.cardReward,
+        payer: state.form.payer,
+        splitMode: state.form.splitMode,
+        participants: state.form.participants.slice(),
+        customShares: customCopy
+      };
+
+      if (state.editingExpenseId) {
+        const idx = state.expenses.findIndex(x => x.id === state.editingExpenseId);
+        if (idx >= 0) state.expenses[idx] = record;
+        state.editingExpenseId = null;
+        showToast(t('toastUpdated'));
+      } else {
+        state.expenses.unshift(record);
+        showToast(t('toastAdded'));
+      }
+
+      el('expName').value = '';
+      state.form.customShares = {};
+      saveState();
+      translateStatic();
+      renderSettlementAndLedger();
+      renderReceiptPreview();
+
+      if (window.innerWidth < 940) {
+        state.activeMobileTab = 'settle';
+        syncTabs();
+      }
+    };
+
+    /* Radar events */
+    function addRadarCustom() {
+      const price = parseInt(el('radarItemPrice').value, 10) || 0;
+      if (price <= 0) {
+        showToast(t('toastErrAmount'));
+        el('radarItemPrice').focus();
+        return;
+      }
+      const name = el('radarItemName').value.trim() || (isZh() ? '自訂藥妝' : 'Custom Item');
+      state.radarCart.push({ id: 'r' + Date.now() + Math.random().toString(36).slice(2, 5), zh: name, en: name, price });
+      el('radarItemName').value = '';
+      el('radarItemPrice').value = '';
+      saveState();
+      renderRadar();
+    }
+
+    el('radarAddBtn').onclick = addRadarCustom;
+    el('radarItemPrice').onkeydown = e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addRadarCustom();
+      }
+    };
+
+    el('radarClearBtn').onclick = () => {
+      state.radarCart = [];
+      saveState();
+      renderRadar();
+    };
+
+    el('radarSendToAddBtn').onclick = () => {
+      const total = state.radarCart.reduce((s, it) => s + it.price, 0);
+      if (total <= 0) {
+        showToast(t('toastErrAmount'));
+        return;
+      }
+      state.form.currency = 'JPY';
+      el('expCurrency').value = 'JPY';
+      el('expAmount').value = String(total);
+      el('expName').value = isZh() ? '唐吉訶德退稅湊單' : 'Don Quijote Tax-Free Basket';
+      state.form.taxMode = total >= TAX_FREE_THRESHOLD_JPY ? 'taxfree10' : 'none';
+      state.form.customShares = {};
+      syncTaxAndCardControls();
+      state.activeLeftTab = 'add';
+      state.activeMobileTab = 'add';
+      syncTabs();
+      renderHeader();
+      renderReceiptPreview();
+      showToast(t('toastRadarSent'));
+    };
+
+    /* Share actions */
+    el('copyLineBtn').onclick = () => {
+      const txt = buildLineText();
+      el('linePreviewText').textContent = txt;
+      copyText(txt).then(() => {
+        el('lineModal').classList.add('show');
+        showToast(t('toastLineCopied'));
+      });
+    };
+
+    el('reCopyLineBtn').onclick = () => {
+      copyText(buildLineText()).then(() => showToast(t('toastLineCopied')));
+    };
+
+    el('copyHashBtn').onclick = () => {
+      const url = buildShareHashUrl();
+      el('shareUrlText').value = url;
+      copyText(url).then(ok => {
+        if (ok) showToast(t('toastHashCopied'));
+        else el('shareUrlModal').classList.add('show');
+      });
+    };
+
+    el('reCopyShareUrlBtn').onclick = () => {
+      const url = el('shareUrlText').value;
+      copyText(url).then(() => showToast(t('toastHashCopied')));
+    };
+
+    ['closeLineModal', 'closeLineModal2'].forEach(id => {
+      el(id).onclick = () => el('lineModal').classList.remove('show');
+    });
+    ['closeShareUrlModal', 'closeShareUrlModal2'].forEach(id => {
+      el(id).onclick = () => el('shareUrlModal').classList.remove('show');
+    });
+
+    /* Exchange Rate Modal */
+    el('rateBtn').onclick = () => {
+      el('rateJPY').value = String(state.rates.JPY);
+      el('rateKRW').value = String(state.rates.KRW);
+      el('rateEUR').value = String(state.rates.EUR);
+      el('rateUSD').value = String(state.rates.USD);
+      el('rateModal').classList.add('show');
+    };
+    el('closeRateModal').onclick = () => el('rateModal').classList.remove('show');
+    el('saveRatesBtn').onclick = () => {
+      state.rates = sanitizeRates({
+        JPY: el('rateJPY').value,
+        KRW: el('rateKRW').value,
+        EUR: el('rateEUR').value,
+        USD: el('rateUSD').value
+      });
+      el('rateModal').classList.remove('show');
+      saveState();
+      renderAll();
+      showToast(t('toastRateSaved'));
+    };
+
+    /* Trip & Travelers Modal */
+    el('closeTripModal').onclick = () => el('tripModal').classList.remove('show');
+    el('addTravelerBtn').onclick = () => {
+      if (draftMembers.length >= MAX_TRAVELERS) {
+        showToast(t('toastErrMemberMax'));
+        return;
+      }
+      const name = el('newTravelerInput').value.trim();
+      if (!name) return;
+      draftMembers.push({
+        id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4),
+        name,
+        nameEn: name,
+        color: PALETTE[draftMembers.length % PALETTE.length]
+      });
+      el('newTravelerInput').value = '';
+      renderTravelerEditList();
+    };
+    el('newTravelerInput').onkeydown = e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        el('addTravelerBtn').click();
+      }
+    };
+    el('saveTripBtn').onclick = () => {
+      const cleaned = sanitizeMembers(draftMembers);
+      if (!cleaned) {
+        showToast(t('toastErrMemberMin'));
+        return;
+      }
+      state.tripTitle = el('tripTitleInput').value.trim().slice(0, 50);
+      state.members = cleaned;
+      const validIds = new Set(state.members.map(m => m.id));
+      if (!validIds.has(state.form.payer)) state.form.payer = state.members[0].id;
+      state.form.participants = state.form.participants.filter(id => validIds.has(id));
+      if (!state.form.participants.length) state.form.participants = state.members.map(m => m.id);
+      el('tripModal').classList.remove('show');
+      saveState();
+      renderAll();
+      showToast(t('toastTripSaved'));
+    };
+    el('newBlankTripBtn').onclick = () => {
+      el('tripModal').classList.remove('show');
+      openConfirm(t('confirmBlankTitle'), t('confirmBlankBody'), () => {
+        const cleaned = sanitizeMembers(draftMembers);
+        if (cleaned) state.members = cleaned;
+        const customTitle = el('tripTitleInput').value.trim().slice(0, 50);
+        state.tripTitle = customTitle || '';
+        state.editingExpenseId = null;
+        state.expenses = [];
+        state.doneTransfers = {};
+        state.form.payer = state.members[0].id;
+        state.form.participants = state.members.map(m => m.id);
+        state.form.customShares = {};
+        saveState();
+        renderAll();
+        showToast(t('toastBlank'));
+      });
+    };
+
+    /* Confirm Modal */
+    el('confirmCancelBtn').onclick = () => {
+      confirmCallback = null;
+      el('confirmModal').classList.remove('show');
+    };
+    el('confirmOkBtn').onclick = () => {
+      const fn = confirmCallback;
+      confirmCallback = null;
+      el('confirmModal').classList.remove('show');
+      if (typeof fn === 'function') fn();
+    };
+
+    /* Backdrop & Escape close */
+    ['lineModal', 'shareUrlModal', 'rateModal', 'tripModal', 'confirmModal'].forEach(id => {
+      el(id).onclick = e => {
+        if (e.target.id === id) el(id).classList.remove('show');
+      };
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeAllModals();
+    });
+    window.addEventListener('hashchange', () => {
+      if (location.hash.startsWith('#share=')) {
+        if (tryLoadFromHash()) {
+          state.editingExpenseId = null;
+          renderAll();
+        }
+      }
+    });
+  }
+
+  function renderAll() {
+    translateStatic();
+    renderHeader();
+    renderQuickChips();
+    syncTaxAndCardControls();
+    renderMemberSelectors();
+    renderReceiptPreview();
+    renderRadar();
+    renderSettlementAndLedger();
+    syncTabs();
+  }
+
+  /* Init: prefer #share= snapshot without overwriting local storage */
+  if (!tryLoadFromHash()) loadLocalState();
+  bindEvents();
+  renderAll();
+})();
