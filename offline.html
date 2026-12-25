@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#FAF8F5">
   <meta name="description" content="TripTax — No-signup travel expense splitter with multi-country tax-free threshold radar (JP/KR/EU), overseas card cashback, multi-ledger switcher, CSV export, and minimal-transfer settlement.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TripTax — Travel Split &amp; Tax-Free Calculator">
+  <meta property="og:description" content="No-signup travel expense splitter with multi-country tax-free threshold radar (JP/KR/EU), overseas card cashback, multi-ledger switcher, CSV export, and minimal-transfer settlement.">
   <title>TripTax</title>
   <meta name="apple-mobile-web-app-title" content="TripTax">
   <meta name="application-name" content="TripTax">
@@ -19,26 +22,35 @@
   --border: #E8E2D9;
   --border-strong: #D6CEC2;
   --text: #1C1917;
+  --ink: #1C1917;
   --text-secondary: #57534E;
-  --text-muted: #78716C;
+  --text-muted: #5F5A55;
 
+  --accent: #1D4ED8;
   --blue: #1D4ED8;
   --blue-hover: #1E40AF;
   --blue-soft: #EFF6FF;
   --blue-border: #BFDBFE;
 
   --emerald: #059669;
+  --emerald-ink: #047857;
   --emerald-hover: #047857;
+  --emerald-solid-hover: #065F46;
   --emerald-soft: #ECFDF5;
   --emerald-border: #A7F3D0;
 
   --amber: #D97706;
+  --amber-solid: #B45309;
   --amber-soft: #FFFBEB;
   --amber-border: #FDE68A;
 
   --rose: #E11D48;
+  --rose-ink: #BE123C;
   --rose-soft: #FFF1F2;
   --rose-border: #FECDD3;
+
+  --line-btn: #047A37;
+  --line-btn-hover: #03662E;
 
   --line: #E8E2D9;
   --soft: #57534E;
@@ -46,9 +58,11 @@
   --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.04);
   --shadow-md: 0 8px 24px rgba(28, 25, 23, 0.07);
   --shadow-lg: 0 14px 36px rgba(29, 78, 216, 0.14);
+  --radius: 14px;
   --radius-lg: 20px;
   --radius-md: 14px;
   --radius-sm: 10px;
+  --tap-min: 44px;
   --font: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 
   /* Safe area extra top gap for notched phones */
@@ -180,12 +194,12 @@ h1, h2, h3, p {
 }
 
 .brand-badge {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 6px;
   background: var(--emerald-soft);
-  color: var(--emerald);
+  color: var(--emerald-ink);
   border: 1px solid var(--emerald-border);
   white-space: nowrap;
 }
@@ -215,8 +229,8 @@ h1, h2, h3, p {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 38px;
-  padding: 5px 10px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -227,7 +241,7 @@ h1, h2, h3, p {
   cursor: pointer;
   white-space: nowrap;
   touch-action: manipulation;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.12s;
 }
 
 .rate-pill:hover {
@@ -236,12 +250,21 @@ h1, h2, h3, p {
   background: var(--blue-soft);
 }
 
+.rate-pill:active,
+.help-btn:active,
+.chip-btn:active,
+.seg-btn:active,
+.split-pill:active,
+.donki-item-btn:active {
+  transform: scale(0.97);
+}
+
 .lang-select,
 #language {
   min-width: max(7.4rem, 112px);
   max-width: 148px;
-  min-height: 38px;
-  padding: 5px 8px;
+  min-height: var(--tap-min);
+  padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -254,21 +277,22 @@ h1, h2, h3, p {
 }
 
 .help-btn {
-  min-width: 38px;
-  min-height: 38px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 0;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   cursor: pointer;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   touch-action: manipulation;
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.12s;
 }
 
 .help-btn:hover {
@@ -360,9 +384,9 @@ h1, h2, h3, p {
 }
 
 .ledger-select {
-  min-height: 30px;
+  min-height: var(--tap-min);
   max-width: min(220px, 60vw);
-  padding: 3px 9px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid var(--blue-border);
   background: var(--blue-soft);
@@ -427,12 +451,34 @@ h1, h2, h3, p {
 }
 
 .trip-kpis {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  padding: 12px 20px 16px;
-  border-top: 1px dashed var(--border);
-  background: linear-gradient(180deg, rgba(250, 248, 245, 0.45), rgba(250, 248, 245, 0.92));
+  padding: 14px 20px 16px;
+  border-top: 1px dashed var(--border-strong);
+  background: linear-gradient(180deg, rgba(250, 248, 245, 0.5), rgba(250, 248, 245, 0.94));
+}
+
+.trip-kpis::before,
+.trip-kpis::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  pointer-events: none;
+}
+
+.trip-kpis::before {
+  left: -8px;
+}
+
+.trip-kpis::after {
+  right: -8px;
 }
 
 .kpi-box {
@@ -456,7 +502,7 @@ h1, h2, h3, p {
   overflow-wrap: anywhere;
 }
 
-.kpi-value.emerald { color: var(--emerald); }
+.kpi-value.emerald { color: var(--emerald-ink); }
 .kpi-value.blue { color: var(--blue); }
 
 .kpi-sub {
@@ -534,7 +580,7 @@ h1, h2, h3, p {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: var(--amber);
+  background: var(--amber-solid);
   color: #fff;
   font-size: 10px;
   font-weight: 800;
@@ -543,7 +589,7 @@ h1, h2, h3, p {
 }
 
 .mobile-tab-btn .tab-badge.emerald-bg {
-  background: var(--emerald);
+  background: var(--emerald-ink);
 }
 
 /* Desktop Left Switcher */
@@ -561,7 +607,7 @@ h1, h2, h3, p {
 .desktop-tab-btn {
   border: none;
   background: transparent;
-  min-height: 40px;
+  min-height: var(--tap-min);
   padding: 8px 12px;
   border-radius: 10px;
   font-family: var(--font);
@@ -659,16 +705,16 @@ h1, h2, h3, p {
     flex: 0 1 168px;
     min-width: 7rem;
     max-width: 175px;
-    min-height: 36px;
+    min-height: var(--tap-min);
   }
   .rate-pill {
-    min-height: 36px;
-    padding: 4px 10px;
+    min-height: var(--tap-min);
+    padding: 6px 12px;
     font-size: 12px;
   }
   .help-btn {
-    min-width: 36px;
-    min-height: 36px;
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
   }
 }
 
@@ -731,7 +777,7 @@ h1, h2, h3, p {
 }
 
 .tax-note {
-  color: var(--emerald);
+  color: var(--emerald-ink);
   font-weight: 700;
 }
 
@@ -766,7 +812,8 @@ h1, h2, h3, p {
 }
 
 .chip-btn {
-  padding: 6px 10px;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -776,6 +823,7 @@ h1, h2, h3, p {
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.12s;
 }
 
 .chip-btn:hover {
@@ -811,8 +859,8 @@ h1, h2, h3, p {
 .seg-btn {
   border: none;
   background: transparent;
-  min-height: 40px;
-  padding: 7px 5px;
+  min-height: var(--tap-min);
+  padding: 7px 6px;
   border-radius: 9px;
   font-family: var(--font);
   font-size: 12px;
@@ -821,6 +869,7 @@ h1, h2, h3, p {
   cursor: pointer;
   line-height: 1.25;
   touch-action: manipulation;
+  transition: background 0.15s, color 0.15s, transform 0.12s;
 }
 
 .seg-btn.active {
@@ -830,7 +879,7 @@ h1, h2, h3, p {
 }
 
 .seg-btn.active.tax-active {
-  background: var(--emerald);
+  background: var(--emerald-ink);
   color: #fff;
 }
 
@@ -851,6 +900,7 @@ h1, h2, h3, p {
 
 .toggle-head {
   width: 100%;
+  min-height: var(--tap-min);
   border: none;
   background: transparent;
   padding: 0;
@@ -948,8 +998,8 @@ h1, h2, h3, p {
   background: var(--surface);
   border: 1px solid var(--blue-border);
   border-radius: 8px;
-  padding: 4px 8px;
-  min-height: 40px;
+  padding: 4px 10px;
+  min-height: var(--tap-min);
 }
 
 .mini-input-wrap input {
@@ -973,9 +1023,11 @@ h1, h2, h3, p {
 .receipt-preview {
   background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
   color: #F8FAFC;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
-  padding: 14px 16px;
+  padding: 15px 16px;
   margin-bottom: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 20px rgba(15, 23, 42, 0.16);
 }
 
 .receipt-row {
@@ -1068,16 +1120,18 @@ h1, h2, h3, p {
 }
 
 .split-pill {
-  padding: 5px 10px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
   font-family: var(--font);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-secondary);
   cursor: pointer;
   touch-action: manipulation;
+  transition: background 0.15s, color 0.15s, transform 0.12s;
 }
 
 .split-pill.active {
@@ -1112,8 +1166,8 @@ h1, h2, h3, p {
 
 .custom-split-row input {
   width: 116px;
-  min-height: 40px;
-  padding: 6px 8px;
+  min-height: var(--tap-min);
+  padding: 6px 10px;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
@@ -1158,32 +1212,41 @@ h1, h2, h3, p {
   background: linear-gradient(135deg, var(--blue-hover), var(--blue));
 }
 
+.btn-primary:active,
+.btn-emerald:active,
+.btn-outline:active,
+.btn-line:active,
+.btn-share-app:active {
+  transform: scale(0.985);
+}
+
 .btn-emerald {
   width: 100%;
   min-height: 48px;
   padding: 12px 16px;
   border-radius: var(--radius-md);
   border: none;
-  background: linear-gradient(135deg, var(--emerald), #10B981);
+  background: linear-gradient(135deg, var(--emerald-ink), #057A55);
   color: #fff;
   font-family: var(--font);
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.22);
+  box-shadow: 0 8px 20px rgba(4, 120, 87, 0.22);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   touch-action: manipulation;
+  transition: transform 0.12s, background 0.15s;
 }
 
 .btn-emerald:hover {
-  background: linear-gradient(135deg, var(--emerald-hover), var(--emerald));
+  background: linear-gradient(135deg, var(--emerald-solid-hover), var(--emerald-ink));
 }
 
 .btn-outline {
-  min-height: 44px;
+  min-height: var(--tap-min);
   padding: 9px 14px;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--border-strong);
@@ -1198,6 +1261,7 @@ h1, h2, h3, p {
   justify-content: center;
   gap: 6px;
   touch-action: manipulation;
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.12s;
 }
 
 .btn-outline:hover {
@@ -1207,36 +1271,38 @@ h1, h2, h3, p {
 }
 
 .btn-sm {
-  min-height: 36px;
+  min-height: var(--tap-min);
   padding: 6px 12px;
   font-size: 12px;
   border-radius: 10px;
 }
 
 .btn-xs {
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
   font-size: 12px;
   border-radius: 8px;
 }
 
 .btn-danger {
-  background: linear-gradient(135deg, var(--rose), #F43F5E);
-  box-shadow: 0 8px 20px rgba(225, 29, 72, 0.24);
+  background: linear-gradient(135deg, var(--rose-ink), #9F1239);
+  box-shadow: 0 8px 20px rgba(190, 18, 60, 0.24);
 }
 
 .btn-danger-outline {
-  color: var(--rose);
+  color: var(--rose-ink);
   border-color: var(--rose-border);
 }
 
 .btn-danger-outline:hover {
   background: var(--rose-soft);
-  border-color: var(--rose);
-  color: var(--rose);
+  border-color: var(--rose-ink);
+  color: var(--rose-ink);
 }
 
 .text-btn {
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -1244,11 +1310,13 @@ h1, h2, h3, p {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  padding: 2px 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
 }
 
 .text-btn:hover {
-  color: var(--rose);
+  color: var(--rose-ink);
+  background: var(--rose-soft);
 }
 
 .flex-1 {
@@ -1277,7 +1345,7 @@ h1, h2, h3, p {
 
 .radar-eur-wrap {
   width: 112px;
-  min-height: 36px;
+  min-height: var(--tap-min);
   border-color: var(--border-strong);
   gap: 4px;
 }
@@ -1415,7 +1483,7 @@ h1, h2, h3, p {
 .donki-item-price {
   font-size: 12px;
   font-weight: 800;
-  color: var(--emerald);
+  color: var(--emerald-ink);
   white-space: nowrap;
 }
 
@@ -1430,13 +1498,14 @@ h1, h2, h3, p {
 }
 
 .radar-inp {
-  min-height: 42px;
+  min-height: var(--tap-min);
   padding: 8px 10px;
   font-size: 15px;
 }
 
 .radar-add-btn {
-  min-height: 42px;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
   padding: 0;
 }
 
@@ -1473,14 +1542,17 @@ h1, h2, h3, p {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 15px;
-  min-width: 30px;
-  min-height: 30px;
-  border-radius: 6px;
+  font-size: 16px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
 }
 
 .cart-del:hover {
-  color: var(--rose);
+  color: var(--rose-ink);
   background: var(--rose-soft);
 }
 
@@ -1511,7 +1583,7 @@ h1, h2, h3, p {
   gap: 6px;
   padding: 5px 11px;
   border-radius: 999px;
-  background: var(--emerald);
+  background: var(--emerald-ink);
   color: #fff;
   font-size: 12px;
   font-weight: 800;
@@ -1571,22 +1643,43 @@ h1, h2, h3, p {
 }
 
 .done-check {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface);
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
   cursor: pointer;
   display: grid;
   place-items: center;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 800;
   color: transparent;
   touch-action: manipulation;
+  position: relative;
+}
+
+.done-check::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.done-check span {
+  position: relative;
+  z-index: 1;
+}
+
+.transfer-card.done .done-check::before {
+  background: var(--emerald-ink);
+  border-color: var(--emerald-ink);
 }
 
 .transfer-card.done .done-check {
-  background: var(--emerald);
-  border-color: var(--emerald);
   color: #fff;
 }
 
@@ -1603,11 +1696,11 @@ h1, h2, h3, p {
 }
 
 .btn-line {
-  min-height: 44px;
+  min-height: var(--tap-min);
   padding: 10px 14px;
   border-radius: var(--radius-md);
   border: none;
-  background: #06C755;
+  background: var(--line-btn);
   color: #fff;
   font-family: var(--font);
   font-size: 13px;
@@ -1617,12 +1710,13 @@ h1, h2, h3, p {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  box-shadow: 0 4px 12px rgba(6, 199, 85, 0.24);
+  box-shadow: 0 4px 12px rgba(4, 122, 55, 0.22);
   touch-action: manipulation;
+  transition: background 0.15s, transform 0.12s;
 }
 
 .btn-line:hover {
-  background: #05B34C;
+  background: var(--line-btn-hover);
 }
 
 .hash-hint {
@@ -1671,8 +1765,8 @@ h1, h2, h3, p {
   font-weight: 900;
 }
 
-.bal-val.pos { color: var(--emerald); }
-.bal-val.neg { color: var(--rose); }
+.bal-val.pos { color: var(--emerald-ink); }
+.bal-val.neg { color: var(--rose-ink); }
 .bal-val.zero { color: var(--text-muted); }
 
 .bal-sub {
@@ -1760,7 +1854,7 @@ h1, h2, h3, p {
   white-space: nowrap;
 }
 
-.tag-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.tag-emerald { background: var(--emerald-soft); color: var(--emerald-ink); border: 1px solid var(--emerald-border); }
 .tag-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border); }
 .tag-gray { background: var(--surface-soft); color: var(--text-secondary); border: 1px solid var(--border); }
 
@@ -1791,15 +1885,18 @@ h1, h2, h3, p {
 }
 
 .exp-act {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border: none;
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  padding: 3px 6px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  touch-action: manipulation;
 }
 
 .exp-act.edit:hover {
@@ -1808,7 +1905,7 @@ h1, h2, h3, p {
 }
 
 .exp-act.del:hover {
-  color: var(--rose);
+  color: var(--rose-ink);
   background: var(--rose-soft);
 }
 
@@ -1844,14 +1941,43 @@ dialog::backdrop {
 }
 
 #close {
-  min-width: 40px;
-  min-height: 40px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface-soft);
   color: var(--text);
   font-size: 20px;
   cursor: pointer;
+}
+
+.help-share-row {
+  margin: 0 0 12px;
+}
+
+.btn-share-app {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), #2563EB);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.2);
+  touch-action: manipulation;
+  transition: background 0.15s, transform 0.12s;
+}
+
+.btn-share-app:hover {
+  background: linear-gradient(135deg, var(--blue-hover), var(--accent));
 }
 
 dialog h3 {
@@ -1894,7 +2020,7 @@ dialog p {
   display: block;
   margin-block: 6px;
   font-size: 13px;
-  color: var(--emerald);
+  color: var(--emerald-ink);
   font-weight: 700;
 }
 
@@ -1955,7 +2081,7 @@ dialog pre {
 .more-apps-link {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: var(--tap-min);
   font-weight: 700;
   text-decoration: none;
 }
@@ -2047,7 +2173,7 @@ dialog pre {
   padding: 8px 12px;
   border-radius: 10px;
   min-width: 48px;
-  min-height: 42px;
+  min-height: var(--tap-min);
   text-align: center;
   touch-action: manipulation;
 }
@@ -2113,9 +2239,11 @@ dialog pre {
   font-size: 20px;
   cursor: pointer;
   color: var(--text-muted);
-  min-width: 36px;
-  min-height: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border-radius: 8px;
+  display: grid;
+  place-items: center;
 }
 
 .modal-close:hover {
@@ -2172,13 +2300,13 @@ dialog pre {
 
 .traveler-edit-row {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 40px;
+  grid-template-columns: 28px minmax(0, 1fr) var(--tap-min);
   gap: 8px;
   align-items: center;
 }
 
 .traveler-edit-row input {
-  min-height: 40px;
+  min-height: var(--tap-min);
   padding: 6px 10px;
   font-size: 15px;
 }
@@ -2220,6 +2348,59 @@ dialog pre {
   padding: 24px 12px;
   color: var(--text-muted);
   font-size: 13px;
+}
+
+/* Global Error Escape Banner */
+.error-escape {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 120;
+  width: min(94vw, 520px);
+  background: #1C1917;
+  color: #FAF8F5;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.error-escape-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.error-escape button {
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #292524;
+  color: #FFFFFF;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.error-escape button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
@@ -2459,7 +2640,7 @@ dialog pre {
               </div>
               <div class="radar-total num" id="radarTotalVal">¥5,060</div>
             </div>
-            <div class="progress-track">
+            <div class="progress-track" id="radarProgressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="radarStatusText">
               <div class="progress-fill" id="radarFill"></div>
             </div>
             <div class="radar-hint">
@@ -2574,6 +2755,12 @@ dialog pre {
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" type="submit" aria-label="Close">×</button>
     </form>
+    <div class="help-share-row">
+      <button id="shareAppBtn" class="btn-share-app" type="button">
+        <span aria-hidden="true">📤</span>
+        <span data-text="shareApp">Share TripTax</span>
+      </button>
+    </div>
     <p data-text="fixedVersion"></p>
     <section class="help-guide">
       <h3 data-text="guideMathTitle">How real net price is calculated</h3>
@@ -2713,7 +2900,7 @@ SOFTWARE.</pre></details>
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -2844,7 +3031,7 @@ const messages = {
     "toastHashCopied": "Read-only share URL copied!",
     "toastRateSaved": "FX rates updated.",
     "toastRadarSent": "Basket sent to Add Expense!",
-    "toastReadonly": "Read-only mode. Tap “Clone to Edit” above first.",
+    "toastReadonly": "Read-only mode. Tap “Clone as New Trip” above first.",
     "toastCloned": "Saved as a new editable ledger!",
     "toastErrAmount": "Please enter an amount greater than 0.",
     "toastErrSplit": "Select at least 1 person to split.",
@@ -2872,7 +3059,13 @@ const messages = {
     "confirmDeleteTripBody": "This removes the current trip ledger permanently from this browser.",
     "toastTripDeleted": "Trip ledger deleted.",
     "toastTripCreated": "Created a new trip ledger.",
-    "toastErrLastTrip": "Keep at least 1 trip ledger."
+    "toastErrLastTrip": "Keep at least 1 trip ledger.",
+    "shareApp": "Share TripTax",
+    "shareAppText": "No-signup travel expense splitter & tax-free cashback calculator — works offline.",
+    "toastAppShared": "App link copied!",
+    "errBannerMsg": "Something went wrong. Reload or reset local data to recover.",
+    "errReloadBtn": "Reload",
+    "errResetBtn": "Reset Data"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -2999,7 +3192,7 @@ const messages = {
     "toastHashCopied": "已複製唯讀分享網址（防編輯衝突）",
     "toastRateSaved": "匯率已更新並重新換算",
     "toastRadarSent": "已將購物籃金額帶入「記一筆」！",
-    "toastReadonly": "目前為唯讀模式，請先點上方「複製為可編輯帳本」",
+    "toastReadonly": "目前為唯讀模式，請先點上方「另存為新帳本」",
     "toastCloned": "已另存為你的新帳本，可自由編輯！",
     "toastErrAmount": "請輸入大於 0 的金額",
     "toastErrSplit": "請至少選擇 1 位分攤旅伴",
@@ -3027,7 +3220,13 @@ const messages = {
     "confirmDeleteTripBody": "將從本機瀏覽器永久移除目前這個帳本（其他帳本不受影響）。",
     "toastTripDeleted": "已刪除帳本。",
     "toastTripCreated": "已建立新帳本。",
-    "toastErrLastTrip": "至少須保留 1 個帳本。"
+    "toastErrLastTrip": "至少須保留 1 個帳本。",
+    "shareApp": "分享 TripTax 給朋友",
+    "shareAppText": "免註冊旅遊分帳 × 退稅刷卡實價計算機，離線也能用。",
+    "toastAppShared": "已複製正式網址！",
+    "errBannerMsg": "發生未預期的錯誤，可重新載入或重設本機資料來恢復。",
+    "errReloadBtn": "重新載入",
+    "errResetBtn": "重設資料"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -3154,7 +3353,7 @@ const messages = {
     "toastHashCopied": "已复制只读分享链接",
     "toastRateSaved": "汇率已更新",
     "toastRadarSent": "已带入“记一笔”！",
-    "toastReadonly": "当前为只读模式，请先复制为可编辑账本",
+    "toastReadonly": "当前为只读模式，请先点上方“另存为新账本”",
     "toastCloned": "已另存为可编辑的新账本！",
     "toastErrAmount": "请输入大于 0 的金额",
     "toastErrSplit": "请至少选择 1 位分摊成员",
@@ -3182,7 +3381,13 @@ const messages = {
     "confirmDeleteTripBody": "将从本机浏览器永久移除当前账本（其他账本不受影响）。",
     "toastTripDeleted": "已删除账本。",
     "toastTripCreated": "已新建账本。",
-    "toastErrLastTrip": "至少需保留 1 个账本。"
+    "toastErrLastTrip": "至少需保留 1 个账本。",
+    "shareApp": "分享 TripTax 给朋友",
+    "shareAppText": "免注册旅游分账 × 退税刷卡实价计算器，离线也能用。",
+    "toastAppShared": "已复制正式网址！",
+    "errBannerMsg": "发生未预期的错误，可重新加载或重设本地数据恢复。",
+    "errReloadBtn": "重新加载",
+    "errResetBtn": "重设数据"
   },
   "ja": {
     "name": "日本語",
@@ -3337,7 +3542,13 @@ const messages = {
     "confirmDeleteTripBody": "このブラウザから現在の旅行帳簿を完全に削除します（他の帳簿は保持されます）。",
     "toastTripDeleted": "帳簿を削除しました。",
     "toastTripCreated": "新しい帳簿を作成しました。",
-    "toastErrLastTrip": "帳簿は最低 1 件残してください。"
+    "toastErrLastTrip": "帳簿は最低 1 件残してください。",
+    "shareApp": "TripTax を共有",
+    "shareAppText": "登録不要の旅行割り勘・免税還元計算ツール。オフラインでも使えます。",
+    "toastAppShared": "リンクをコピーしました！",
+    "errBannerMsg": "エラーが発生しました。再読み込みかデータの初期化で復旧できます。",
+    "errReloadBtn": "再読み込み",
+    "errResetBtn": "データを初期化"
   },
   "ko": {
     "name": "한국어",
@@ -3492,7 +3703,13 @@ const messages = {
     "confirmDeleteTripBody": "현재 여행 가계부를 이 브라우저에서 영구 삭제합니다 (다른 가계부는 유지).",
     "toastTripDeleted": "가계부를 삭제했습니다.",
     "toastTripCreated": "새 여행 가계부를 만들었습니다.",
-    "toastErrLastTrip": "최소 1개의 가계부는 남겨 두세요."
+    "toastErrLastTrip": "최소 1개의 가계부는 남겨 두세요.",
+    "shareApp": "TripTax 공유하기",
+    "shareAppText": "회원가입 없는 여행 정산 및 면세·카드 캐시백 계산기 (오프라인 지원).",
+    "toastAppShared": "앱 링크가 복사되었습니다!",
+    "errBannerMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 데이터를 초기화해 복구하세요.",
+    "errReloadBtn": "새로고침",
+    "errResetBtn": "데이터 초기화"
   },
   "es": {
     "name": "Español",
@@ -3647,7 +3864,13 @@ const messages = {
     "confirmDeleteTripBody": "Se eliminará permanentemente este libro del navegador (los demás se conservan).",
     "toastTripDeleted": "Viaje eliminado.",
     "toastTripCreated": "Nuevo viaje creado.",
-    "toastErrLastTrip": "Conserva al menos 1 viaje."
+    "toastErrLastTrip": "Conserva al menos 1 viaje.",
+    "shareApp": "Compartir TripTax",
+    "shareAppText": "Divisor de gastos de viaje sin registro con cálculo tax-free, funciona sin conexión.",
+    "toastAppShared": "¡Enlace copiado!",
+    "errBannerMsg": "Algo salió mal. Recarga o restablece los datos locales para recuperar.",
+    "errReloadBtn": "Recargar",
+    "errResetBtn": "Restablecer"
   },
   "pt": {
     "name": "Português",
@@ -3802,7 +4025,13 @@ const messages = {
     "confirmDeleteTripBody": "Remove este livro permanentemente deste navegador (os outros são mantidos).",
     "toastTripDeleted": "Viagem excluída.",
     "toastTripCreated": "Nova viagem criada.",
-    "toastErrLastTrip": "Mantenha pelo menos 1 viagem."
+    "toastErrLastTrip": "Mantenha pelo menos 1 viagem.",
+    "shareApp": "Compartilhar TripTax",
+    "shareAppText": "Divisor de despesas de viagem sem cadastro com cálculo tax-free, offline.",
+    "toastAppShared": "Link copiado!",
+    "errBannerMsg": "Ocorreu um erro. Recarregue ou redefina os dados locais para recuperar.",
+    "errReloadBtn": "Recarregar",
+    "errResetBtn": "Redefinir"
   },
   "fr": {
     "name": "Français",
@@ -3957,7 +4186,13 @@ const messages = {
     "confirmDeleteTripBody": "Supprime définitivement ce carnet de ce navigateur (les autres restent intacts).",
     "toastTripDeleted": "Carnet supprimé.",
     "toastTripCreated": "Nouveau carnet créé.",
-    "toastErrLastTrip": "Conservez au moins 1 carnet."
+    "toastErrLastTrip": "Conservez au moins 1 carnet.",
+    "shareApp": "Partager TripTax",
+    "shareAppText": "Partage de frais de voyage sans inscription avec calcul détaxe, utilisable hors ligne.",
+    "toastAppShared": "Lien copié !",
+    "errBannerMsg": "Une erreur est survenue. Rechargez ou réinitialisez les données locales.",
+    "errReloadBtn": "Recharger",
+    "errResetBtn": "Réinitialiser"
   },
   "de": {
     "name": "Deutsch",
@@ -4112,7 +4347,13 @@ const messages = {
     "confirmDeleteTripBody": "Entfernt dieses Reisebuch dauerhaft aus diesem Browser (andere bleiben erhalten).",
     "toastTripDeleted": "Reise gelöscht.",
     "toastTripCreated": "Neue Reise erstellt.",
-    "toastErrLastTrip": "Mindestens 1 Reise behalten."
+    "toastErrLastTrip": "Mindestens 1 Reise behalten.",
+    "shareApp": "TripTax teilen",
+    "shareAppText": "Reisekosten ohne Anmeldung teilen inkl. Tax-Free-Rechner – auch offline.",
+    "toastAppShared": "Link kopiert!",
+    "errBannerMsg": "Ein Fehler ist aufgetreten. Neu laden oder lokale Daten zurücksetzen.",
+    "errReloadBtn": "Neu laden",
+    "errResetBtn": "Zurücksetzen"
   },
   "it": {
     "name": "Italiano",
@@ -4267,7 +4508,13 @@ const messages = {
     "confirmDeleteTripBody": "Rimuove definitivamente questo libro dal browser (gli altri restano invariati).",
     "toastTripDeleted": "Viaggio eliminato.",
     "toastTripCreated": "Nuovo viaggio creato.",
-    "toastErrLastTrip": "Mantieni almeno 1 viaggio."
+    "toastErrLastTrip": "Mantieni almeno 1 viaggio.",
+    "shareApp": "Condividi TripTax",
+    "shareAppText": "Divisione spese di viaggio senza registrazione con calcolo tax-free, anche offline.",
+    "toastAppShared": "Link copiato!",
+    "errBannerMsg": "Si è verificato un errore. Ricarica o ripristina i dati locali.",
+    "errReloadBtn": "Ricarica",
+    "errResetBtn": "Ripristina"
   },
   "ru": {
     "name": "Русский",
@@ -4422,7 +4669,13 @@ const messages = {
     "confirmDeleteTripBody": "Поездка будет навсегда удалена из браузера (остальные сохранятся).",
     "toastTripDeleted": "Поездка удалена.",
     "toastTripCreated": "Создана новая поездка.",
-    "toastErrLastTrip": "Оставьте хотя бы 1 поездку."
+    "toastErrLastTrip": "Оставьте хотя бы 1 поездку.",
+    "shareApp": "Поделиться TripTax",
+    "shareAppText": "Деление расходов в поездке без регистрации с расчётом tax-free, работает офлайн.",
+    "toastAppShared": "Ссылка скопирована!",
+    "errBannerMsg": "Произошла ошибка. Перезагрузите страницу или сбросьте локальные данные.",
+    "errReloadBtn": "Обновить",
+    "errResetBtn": "Сбросить"
   },
   "tr": {
     "name": "Türkçe",
@@ -4577,7 +4830,13 @@ const messages = {
     "confirmDeleteTripBody": "Bu gezi defteri tarayıcıdan kalıcı olarak silinir (diğerleri korunur).",
     "toastTripDeleted": "Gezi silindi.",
     "toastTripCreated": "Yeni gezi oluşturuldu.",
-    "toastErrLastTrip": "En az 1 gezi kalsın."
+    "toastErrLastTrip": "En az 1 gezi kalsın.",
+    "shareApp": "TripTax’ı paylaş",
+    "shareAppText": "Kayıtsız seyahat masraf paylaşımı ve tax-free hesaplayıcı — çevrimdışı çalışır.",
+    "toastAppShared": "Bağlantı kopyalandı!",
+    "errBannerMsg": "Bir sorun oluştu. Yeniden yükleyin veya yerel verileri sıfırlayın.",
+    "errReloadBtn": "Yeniden yükle",
+    "errResetBtn": "Verileri sıfırla"
   },
   "ar": {
     "name": "العربية",
@@ -4732,7 +4991,13 @@ const messages = {
     "confirmDeleteTripBody": "سيتم حذف هذا الدفتر نهائياً من المتصفح مع الاحتفاظ بالدفاتر الأخرى.",
     "toastTripDeleted": "تم حذف الرحلة.",
     "toastTripCreated": "تم إنشاء رحلة جديدة.",
-    "toastErrLastTrip": "احتفظ برحلة واحدة على الأقل."
+    "toastErrLastTrip": "احتفظ برحلة واحدة على الأقل.",
+    "shareApp": "مشاركة TripTax",
+    "shareAppText": "تقسيم مصاريف السفر بدون تسجيل مع حساب الإعفاء الضريبي ويعمل دون إنترنت.",
+    "toastAppShared": "تم نسخ الرابط!",
+    "errBannerMsg": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط البيانات المحلية.",
+    "errReloadBtn": "إعادة التحميل",
+    "errResetBtn": "إعادة الضبط"
   },
   "hi": {
     "name": "हिन्दी",
@@ -4887,7 +5152,13 @@ const messages = {
     "confirmDeleteTripBody": "यह बही इस ब्राउज़र से स्थायी रूप से हट जाएगी (अन्य बहियाँ सुरक्षित रहेंगी)।",
     "toastTripDeleted": "यात्रा हटा दी गई।",
     "toastTripCreated": "नई यात्रा बनाई गई।",
-    "toastErrLastTrip": "कम से कम 1 यात्रा रखें।"
+    "toastErrLastTrip": "कम से कम 1 यात्रा रखें।",
+    "shareApp": "TripTax साझा करें",
+    "shareAppText": "बिना साइन-अप यात्रा खर्च विभाजन और टैक्स-फ्री कैलकुलेटर, ऑफ़लाइन भी चलता है।",
+    "toastAppShared": "लिंक कॉपी किया गया!",
+    "errBannerMsg": "कोई त्रुटि हुई। पुनः लोड करें या स्थानीय डेटा रीसेट करें।",
+    "errReloadBtn": "रीलोड करें",
+    "errResetBtn": "रीसेट करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -5042,7 +5313,13 @@ const messages = {
     "confirmDeleteTripBody": "এই ব্রাউজার থেকে বর্তমান খাতাটি স্থায়ীভাবে মুছে যাবে (অন্যগুলো ঠিক থাকবে)।",
     "toastTripDeleted": "ভ্রমণ মুছে ফেলা হয়েছে।",
     "toastTripCreated": "নতুন ভ্রমণ তৈরি হয়েছে।",
-    "toastErrLastTrip": "অন্তত ১টি ভ্রমণ রাখুন।"
+    "toastErrLastTrip": "অন্তত ১টি ভ্রমণ রাখুন।",
+    "shareApp": "TripTax শেয়ার করুন",
+    "shareAppText": "সাইন-আপ ছাড়াই ভ্রমণ খরচ ভাগ ও ট্যাক্স-ফ্রি ক্যালকুলেটর, অফলাইনেও চলে।",
+    "toastAppShared": "লিঙ্ক কপি হয়েছে!",
+    "errBannerMsg": "একটি সমস্যা হয়েছে। রিলোড করুন বা স্থানীয় ডেটা রিসেট করুন।",
+    "errReloadBtn": "রিলোড",
+    "errResetBtn": "রিসেট"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5197,7 +5474,13 @@ const messages = {
     "confirmDeleteTripBody": "Menghapus buku ini secara permanen dari browser (buku lain tetap aman).",
     "toastTripDeleted": "Perjalanan dihapus.",
     "toastTripCreated": "Perjalanan baru dibuat.",
-    "toastErrLastTrip": "Sisakan minimal 1 perjalanan."
+    "toastErrLastTrip": "Sisakan minimal 1 perjalanan.",
+    "shareApp": "Bagikan TripTax",
+    "shareAppText": "Patungan liburan tanpa daftar dengan kalkulator tax-free, bisa offline.",
+    "toastAppShared": "Tautan disalin!",
+    "errBannerMsg": "Terjadi kesalahan. Muat ulang atau reset data lokal untuk memulihkan.",
+    "errReloadBtn": "Muat ulang",
+    "errResetBtn": "Reset data"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5352,7 +5635,13 @@ const messages = {
     "confirmDeleteTripBody": "Xoá vĩnh viễn sổ này khỏi trình duyệt (các sổ khác vẫn giữ nguyên).",
     "toastTripDeleted": "Đã xoá chuyến đi.",
     "toastTripCreated": "Đã tạo chuyến đi mới.",
-    "toastErrLastTrip": "Cần giữ lại ít nhất 1 chuyến đi."
+    "toastErrLastTrip": "Cần giữ lại ít nhất 1 chuyến đi.",
+    "shareApp": "Chia sẻ TripTax",
+    "shareAppText": "Chia tiền du lịch không cần đăng ký, tính hoàn thuế ngoại tuyến.",
+    "toastAppShared": "Đã sao chép liên kết!",
+    "errBannerMsg": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại dữ liệu cục bộ để khôi phục.",
+    "errReloadBtn": "Tải lại",
+    "errResetBtn": "Đặt lại dữ liệu"
   },
   "th": {
     "name": "ไทย",
@@ -5507,7 +5796,13 @@ const messages = {
     "confirmDeleteTripBody": "จะลบสมุดทริปนี้ออกจากเบราว์เซอร์ถาวร (ทริปอื่นยังคงอยู่)",
     "toastTripDeleted": "ลบทริปแล้ว",
     "toastTripCreated": "สร้างทริปใหม่แล้ว",
-    "toastErrLastTrip": "ต้องเก็บไว้อย่างน้อย 1 ทริป"
+    "toastErrLastTrip": "ต้องเก็บไว้อย่างน้อย 1 ทริป",
+    "shareApp": "แชร์ TripTax",
+    "shareAppText": "หารค่าเที่ยวไม่ต้องสมัคร พร้อมคำนวณ tax-free ใช้งานออฟไลน์ได้",
+    "toastAppShared": "คัดลอกลิงก์แล้ว!",
+    "errBannerMsg": "เกิดข้อผิดพลาด โหลดหน้าใหม่หรือรีเซ็ตข้อมูลในเครื่องเพื่อกู้คืน",
+    "errReloadBtn": "โหลดใหม่",
+    "errResetBtn": "รีเซ็ตข้อมูล"
   }
 };
 
@@ -5534,8 +5829,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
 (() => {
   const el = id => document.getElementById(id);
+  const CANONICAL_URL = 'https://peterkuo.github.io/trip-tax/';
   const LANG_KEY = 'trip-tax.language';
   const STATE_KEY = 'trip-tax.state';
+  const SCHEMA_VERSION = 2;
   const MAX_TRAVELERS = 10;
   const MIN_TRAVELERS = 2;
   const MAX_LEDGERS = 20;
@@ -5775,6 +6072,52 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   let draftMembers = [];
   let confirmCallback = null;
   let toastTimer = null;
+  let errorEscapeShown = false;
+
+  /* Global error escape hatch (never leaves users on a dead screen) */
+  function showErrorEscape() {
+    if (errorEscapeShown) return;
+    errorEscapeShown = true;
+    const wrap = document.createElement('div');
+    wrap.className = 'error-escape';
+    wrap.setAttribute('role', 'alert');
+    const msg = document.createElement('div');
+    msg.textContent = t('errBannerMsg');
+    const actions = document.createElement('div');
+    actions.className = 'error-escape-actions';
+    const reloadBtn = document.createElement('button');
+    reloadBtn.type = 'button';
+    reloadBtn.className = 'primary';
+    reloadBtn.textContent = t('errReloadBtn');
+    reloadBtn.onclick = () => { window.history.go(0); };
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.textContent = t('errResetBtn');
+    resetBtn.onclick = () => {
+      try { localStorage.removeItem(STATE_KEY); } catch {}
+      const fresh = makeDemoLedger();
+      state.readOnly = false;
+      state.ledgers = [fresh];
+      state.activeLedgerId = fresh.id;
+      loadLedgerIntoState(fresh);
+      wrap.remove();
+      errorEscapeShown = false;
+      try { renderAll(); } catch { window.history.go(0); }
+    };
+    actions.append(reloadBtn, resetBtn);
+    wrap.append(msg, actions);
+    document.body.appendChild(wrap);
+  }
+
+  window.addEventListener('error', event => {
+    if (!event || (event.message === 'Script error.' && !event.filename)) return;
+    showErrorEscape();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    const reason = event?.reason;
+    if (reason && reason.name === 'AbortError') return;
+    showErrorEscape();
+  });
 
   function makeLedgerId() {
     return 'l_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -5885,7 +6228,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     syncActiveLedgerFromState();
     try {
       const payload = {
-        v: 2,
+        v: SCHEMA_VERSION,
+        schemaVersion: SCHEMA_VERSION,
         activeLedgerId: state.activeLedgerId,
         ledgers: state.ledgers
       };
@@ -5970,7 +6314,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       const raw = localStorage.getItem(STATE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.ledgers) && parsed.ledgers.length > 0) {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+      if (Array.isArray(parsed.ledgers) && parsed.ledgers.length > 0) {
         const clean = parsed.ledgers
           .slice(0, MAX_LEDGERS)
           .map((item, i) => sanitizeLedger(item, 'ledger_' + i))
@@ -6223,7 +6568,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     toast.textContent = msg;
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
   }
 
   function fallbackCopy(text) {
@@ -6347,8 +6692,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const payerGrid = el('payerGrid');
     payerGrid.replaceChildren();
     state.members.forEach(m => {
-      const btn = makeEl('button', 'member-pick' + (state.form.payer === m.id ? ' active' : ''));
+      const isPayer = state.form.payer === m.id;
+      const btn = makeEl('button', 'member-pick' + (isPayer ? ' active' : ''));
       btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(isPayer));
       btn.append(createAvatar(m), makeEl('span', '', memberName(m.id)));
       btn.onclick = () => {
         state.form.payer = m.id;
@@ -6364,6 +6711,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       const active = state.form.participants.includes(m.id);
       const btn = makeEl('button', 'member-pick' + (active ? ' active' : ''));
       btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(active));
       const av = createAvatar(m);
       if (!active) av.style.opacity = '0.42';
       btn.append(av, makeEl('span', '', memberName(m.id)));
@@ -6530,6 +6878,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     el('radarStatusBox').classList.toggle('reached', reached);
     el('radarTotalVal').textContent = fmtForeign(country, total);
     el('radarFill').style.width = pct + '%';
+    el('radarProgressTrack')?.setAttribute('aria-valuenow', String(pct));
 
     const countryLabel = isZh() ? rMeta.labelZh : rMeta.labelEn;
     const badge = el('mobileRadarBadge');
@@ -6669,7 +7018,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
           makeEl('span', '', memberName(tr.to))
         );
         const right = makeEl('div', 'transfer-right');
-        const chk = makeEl('button', 'done-check', '✓');
+        const chk = makeEl('button', 'done-check');
+        chk.append(makeEl('span', '', '✓'));
         chk.type = 'button';
         chk.setAttribute('aria-pressed', String(isDone));
         chk.setAttribute('aria-label', memberName(tr.from) + ' → ' + memberName(tr.to) + ' ' + t('settledTag'));
@@ -7007,6 +7357,25 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     el('help').onclick = () => el('helpDialog').showModal();
 
+    const shareAppBtn = el('shareAppBtn');
+    if (shareAppBtn) {
+      shareAppBtn.onclick = () => {
+        const shareData = {
+          title: t('pageTitle'),
+          text: t('shareAppText'),
+          url: CANONICAL_URL
+        };
+        if (navigator.share) {
+          navigator.share(shareData).catch(err => {
+            if (err && err.name === 'AbortError') return;
+            copyText(CANONICAL_URL).then(() => showToast(t('toastAppShared')));
+          });
+          return;
+        }
+        copyText(CANONICAL_URL).then(() => showToast(t('toastAppShared')));
+      };
+    }
+
     el('cloneEditBtn').onclick = () => {
       const cloned = sanitizeLedger({
         id: makeLedgerId(),
@@ -7105,7 +7474,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       btn.onclick = () => {
         state.activeMobileTab = btn.dataset.mobileTab;
         syncTabs();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const reduce = typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
       };
     });
 
@@ -7469,7 +7840,20 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       };
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeAllModals();
+      if (e.key === 'Escape') {
+        closeAllModals();
+        return;
+      }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+        const anyModal = ['lineModal', 'shareUrlModal', 'rateModal', 'tripModal', 'confirmModal'].some(id => el(id).classList.contains('show'));
+        if (anyModal) return;
+        e.preventDefault();
+        const dlg = el('helpDialog');
+        if (dlg.open) dlg.close();
+        else dlg.showModal();
+      }
     });
     window.addEventListener('hashchange', () => {
       if (location.hash.startsWith('#share=')) {

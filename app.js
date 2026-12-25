@@ -2,8 +2,10 @@
 
 (() => {
   const el = id => document.getElementById(id);
+  const CANONICAL_URL = 'https://peterkuo.github.io/trip-tax/';
   const LANG_KEY = 'trip-tax.language';
   const STATE_KEY = 'trip-tax.state';
+  const SCHEMA_VERSION = 2;
   const MAX_TRAVELERS = 10;
   const MIN_TRAVELERS = 2;
   const MAX_LEDGERS = 20;
@@ -243,6 +245,52 @@
   let draftMembers = [];
   let confirmCallback = null;
   let toastTimer = null;
+  let errorEscapeShown = false;
+
+  /* Global error escape hatch (never leaves users on a dead screen) */
+  function showErrorEscape() {
+    if (errorEscapeShown) return;
+    errorEscapeShown = true;
+    const wrap = document.createElement('div');
+    wrap.className = 'error-escape';
+    wrap.setAttribute('role', 'alert');
+    const msg = document.createElement('div');
+    msg.textContent = t('errBannerMsg');
+    const actions = document.createElement('div');
+    actions.className = 'error-escape-actions';
+    const reloadBtn = document.createElement('button');
+    reloadBtn.type = 'button';
+    reloadBtn.className = 'primary';
+    reloadBtn.textContent = t('errReloadBtn');
+    reloadBtn.onclick = () => { window.history.go(0); };
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.textContent = t('errResetBtn');
+    resetBtn.onclick = () => {
+      try { localStorage.removeItem(STATE_KEY); } catch {}
+      const fresh = makeDemoLedger();
+      state.readOnly = false;
+      state.ledgers = [fresh];
+      state.activeLedgerId = fresh.id;
+      loadLedgerIntoState(fresh);
+      wrap.remove();
+      errorEscapeShown = false;
+      try { renderAll(); } catch { window.history.go(0); }
+    };
+    actions.append(reloadBtn, resetBtn);
+    wrap.append(msg, actions);
+    document.body.appendChild(wrap);
+  }
+
+  window.addEventListener('error', event => {
+    if (!event || (event.message === 'Script error.' && !event.filename)) return;
+    showErrorEscape();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    const reason = event?.reason;
+    if (reason && reason.name === 'AbortError') return;
+    showErrorEscape();
+  });
 
   function makeLedgerId() {
     return 'l_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -353,7 +401,8 @@
     syncActiveLedgerFromState();
     try {
       const payload = {
-        v: 2,
+        v: SCHEMA_VERSION,
+        schemaVersion: SCHEMA_VERSION,
         activeLedgerId: state.activeLedgerId,
         ledgers: state.ledgers
       };
@@ -438,7 +487,8 @@
       const raw = localStorage.getItem(STATE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.ledgers) && parsed.ledgers.length > 0) {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+      if (Array.isArray(parsed.ledgers) && parsed.ledgers.length > 0) {
         const clean = parsed.ledgers
           .slice(0, MAX_LEDGERS)
           .map((item, i) => sanitizeLedger(item, 'ledger_' + i))
@@ -691,7 +741,7 @@
     toast.textContent = msg;
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
   }
 
   function fallbackCopy(text) {
@@ -815,8 +865,10 @@
     const payerGrid = el('payerGrid');
     payerGrid.replaceChildren();
     state.members.forEach(m => {
-      const btn = makeEl('button', 'member-pick' + (state.form.payer === m.id ? ' active' : ''));
+      const isPayer = state.form.payer === m.id;
+      const btn = makeEl('button', 'member-pick' + (isPayer ? ' active' : ''));
       btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(isPayer));
       btn.append(createAvatar(m), makeEl('span', '', memberName(m.id)));
       btn.onclick = () => {
         state.form.payer = m.id;
@@ -832,6 +884,7 @@
       const active = state.form.participants.includes(m.id);
       const btn = makeEl('button', 'member-pick' + (active ? ' active' : ''));
       btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(active));
       const av = createAvatar(m);
       if (!active) av.style.opacity = '0.42';
       btn.append(av, makeEl('span', '', memberName(m.id)));
@@ -998,6 +1051,7 @@
     el('radarStatusBox').classList.toggle('reached', reached);
     el('radarTotalVal').textContent = fmtForeign(country, total);
     el('radarFill').style.width = pct + '%';
+    el('radarProgressTrack')?.setAttribute('aria-valuenow', String(pct));
 
     const countryLabel = isZh() ? rMeta.labelZh : rMeta.labelEn;
     const badge = el('mobileRadarBadge');
@@ -1137,7 +1191,8 @@
           makeEl('span', '', memberName(tr.to))
         );
         const right = makeEl('div', 'transfer-right');
-        const chk = makeEl('button', 'done-check', '✓');
+        const chk = makeEl('button', 'done-check');
+        chk.append(makeEl('span', '', '✓'));
         chk.type = 'button';
         chk.setAttribute('aria-pressed', String(isDone));
         chk.setAttribute('aria-label', memberName(tr.from) + ' → ' + memberName(tr.to) + ' ' + t('settledTag'));
@@ -1475,6 +1530,25 @@
 
     el('help').onclick = () => el('helpDialog').showModal();
 
+    const shareAppBtn = el('shareAppBtn');
+    if (shareAppBtn) {
+      shareAppBtn.onclick = () => {
+        const shareData = {
+          title: t('pageTitle'),
+          text: t('shareAppText'),
+          url: CANONICAL_URL
+        };
+        if (navigator.share) {
+          navigator.share(shareData).catch(err => {
+            if (err && err.name === 'AbortError') return;
+            copyText(CANONICAL_URL).then(() => showToast(t('toastAppShared')));
+          });
+          return;
+        }
+        copyText(CANONICAL_URL).then(() => showToast(t('toastAppShared')));
+      };
+    }
+
     el('cloneEditBtn').onclick = () => {
       const cloned = sanitizeLedger({
         id: makeLedgerId(),
@@ -1573,7 +1647,9 @@
       btn.onclick = () => {
         state.activeMobileTab = btn.dataset.mobileTab;
         syncTabs();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const reduce = typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
       };
     });
 
@@ -1937,7 +2013,20 @@
       };
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeAllModals();
+      if (e.key === 'Escape') {
+        closeAllModals();
+        return;
+      }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+        const anyModal = ['lineModal', 'shareUrlModal', 'rateModal', 'tripModal', 'confirmModal'].some(id => el(id).classList.contains('show'));
+        if (anyModal) return;
+        e.preventDefault();
+        const dlg = el('helpDialog');
+        if (dlg.open) dlg.close();
+        else dlg.showModal();
+      }
     });
     window.addEventListener('hashchange', () => {
       if (location.hash.startsWith('#share=')) {

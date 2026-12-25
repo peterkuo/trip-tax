@@ -4,7 +4,7 @@
 
 A no-signup travel expense splitter and tax-free cashback calculator for iPhone, iPad, Android phones and tablets, and desktop browsers. Preloaded with a Tokyo 5-Day sample trip so you can test tax-free savings, card cashback, and minimal-transfer settlement in seconds.
 
-> **Status:** `v002 · Beta` — Ready for real use; multi-country tax-free radar, multi-ledger switcher, CSV export, and 16-locale polish added. Physical device testing pending before GA.
+> **Status:** `v003 · Beta` — Ready for real use; multi-country tax-free radar, multi-ledger switcher, CSV export, R2 accessibility/resilience polish, R053 share button in Help, and CI added. Physical device testing pending before GA.
 
 ## Features
 

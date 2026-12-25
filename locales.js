@@ -126,7 +126,7 @@ const messages = {
     "toastHashCopied": "Read-only share URL copied!",
     "toastRateSaved": "FX rates updated.",
     "toastRadarSent": "Basket sent to Add Expense!",
-    "toastReadonly": "Read-only mode. Tap “Clone to Edit” above first.",
+    "toastReadonly": "Read-only mode. Tap “Clone as New Trip” above first.",
     "toastCloned": "Saved as a new editable ledger!",
     "toastErrAmount": "Please enter an amount greater than 0.",
     "toastErrSplit": "Select at least 1 person to split.",
@@ -154,7 +154,13 @@ const messages = {
     "confirmDeleteTripBody": "This removes the current trip ledger permanently from this browser.",
     "toastTripDeleted": "Trip ledger deleted.",
     "toastTripCreated": "Created a new trip ledger.",
-    "toastErrLastTrip": "Keep at least 1 trip ledger."
+    "toastErrLastTrip": "Keep at least 1 trip ledger.",
+    "shareApp": "Share TripTax",
+    "shareAppText": "No-signup travel expense splitter & tax-free cashback calculator — works offline.",
+    "toastAppShared": "App link copied!",
+    "errBannerMsg": "Something went wrong. Reload or reset local data to recover.",
+    "errReloadBtn": "Reload",
+    "errResetBtn": "Reset Data"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -281,7 +287,7 @@ const messages = {
     "toastHashCopied": "已複製唯讀分享網址（防編輯衝突）",
     "toastRateSaved": "匯率已更新並重新換算",
     "toastRadarSent": "已將購物籃金額帶入「記一筆」！",
-    "toastReadonly": "目前為唯讀模式，請先點上方「複製為可編輯帳本」",
+    "toastReadonly": "目前為唯讀模式，請先點上方「另存為新帳本」",
     "toastCloned": "已另存為你的新帳本，可自由編輯！",
     "toastErrAmount": "請輸入大於 0 的金額",
     "toastErrSplit": "請至少選擇 1 位分攤旅伴",
@@ -309,7 +315,13 @@ const messages = {
     "confirmDeleteTripBody": "將從本機瀏覽器永久移除目前這個帳本（其他帳本不受影響）。",
     "toastTripDeleted": "已刪除帳本。",
     "toastTripCreated": "已建立新帳本。",
-    "toastErrLastTrip": "至少須保留 1 個帳本。"
+    "toastErrLastTrip": "至少須保留 1 個帳本。",
+    "shareApp": "分享 TripTax 給朋友",
+    "shareAppText": "免註冊旅遊分帳 × 退稅刷卡實價計算機，離線也能用。",
+    "toastAppShared": "已複製正式網址！",
+    "errBannerMsg": "發生未預期的錯誤，可重新載入或重設本機資料來恢復。",
+    "errReloadBtn": "重新載入",
+    "errResetBtn": "重設資料"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -436,7 +448,7 @@ const messages = {
     "toastHashCopied": "已复制只读分享链接",
     "toastRateSaved": "汇率已更新",
     "toastRadarSent": "已带入“记一笔”！",
-    "toastReadonly": "当前为只读模式，请先复制为可编辑账本",
+    "toastReadonly": "当前为只读模式，请先点上方“另存为新账本”",
     "toastCloned": "已另存为可编辑的新账本！",
     "toastErrAmount": "请输入大于 0 的金额",
     "toastErrSplit": "请至少选择 1 位分摊成员",
@@ -464,7 +476,13 @@ const messages = {
     "confirmDeleteTripBody": "将从本机浏览器永久移除当前账本（其他账本不受影响）。",
     "toastTripDeleted": "已删除账本。",
     "toastTripCreated": "已新建账本。",
-    "toastErrLastTrip": "至少需保留 1 个账本。"
+    "toastErrLastTrip": "至少需保留 1 个账本。",
+    "shareApp": "分享 TripTax 给朋友",
+    "shareAppText": "免注册旅游分账 × 退税刷卡实价计算器，离线也能用。",
+    "toastAppShared": "已复制正式网址！",
+    "errBannerMsg": "发生未预期的错误，可重新加载或重设本地数据恢复。",
+    "errReloadBtn": "重新加载",
+    "errResetBtn": "重设数据"
   },
   "ja": {
     "name": "日本語",
@@ -619,7 +637,13 @@ const messages = {
     "confirmDeleteTripBody": "このブラウザから現在の旅行帳簿を完全に削除します（他の帳簿は保持されます）。",
     "toastTripDeleted": "帳簿を削除しました。",
     "toastTripCreated": "新しい帳簿を作成しました。",
-    "toastErrLastTrip": "帳簿は最低 1 件残してください。"
+    "toastErrLastTrip": "帳簿は最低 1 件残してください。",
+    "shareApp": "TripTax を共有",
+    "shareAppText": "登録不要の旅行割り勘・免税還元計算ツール。オフラインでも使えます。",
+    "toastAppShared": "リンクをコピーしました！",
+    "errBannerMsg": "エラーが発生しました。再読み込みかデータの初期化で復旧できます。",
+    "errReloadBtn": "再読み込み",
+    "errResetBtn": "データを初期化"
   },
   "ko": {
     "name": "한국어",
@@ -774,7 +798,13 @@ const messages = {
     "confirmDeleteTripBody": "현재 여행 가계부를 이 브라우저에서 영구 삭제합니다 (다른 가계부는 유지).",
     "toastTripDeleted": "가계부를 삭제했습니다.",
     "toastTripCreated": "새 여행 가계부를 만들었습니다.",
-    "toastErrLastTrip": "최소 1개의 가계부는 남겨 두세요."
+    "toastErrLastTrip": "최소 1개의 가계부는 남겨 두세요.",
+    "shareApp": "TripTax 공유하기",
+    "shareAppText": "회원가입 없는 여행 정산 및 면세·카드 캐시백 계산기 (오프라인 지원).",
+    "toastAppShared": "앱 링크가 복사되었습니다!",
+    "errBannerMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 데이터를 초기화해 복구하세요.",
+    "errReloadBtn": "새로고침",
+    "errResetBtn": "데이터 초기화"
   },
   "es": {
     "name": "Español",
@@ -929,7 +959,13 @@ const messages = {
     "confirmDeleteTripBody": "Se eliminará permanentemente este libro del navegador (los demás se conservan).",
     "toastTripDeleted": "Viaje eliminado.",
     "toastTripCreated": "Nuevo viaje creado.",
-    "toastErrLastTrip": "Conserva al menos 1 viaje."
+    "toastErrLastTrip": "Conserva al menos 1 viaje.",
+    "shareApp": "Compartir TripTax",
+    "shareAppText": "Divisor de gastos de viaje sin registro con cálculo tax-free, funciona sin conexión.",
+    "toastAppShared": "¡Enlace copiado!",
+    "errBannerMsg": "Algo salió mal. Recarga o restablece los datos locales para recuperar.",
+    "errReloadBtn": "Recargar",
+    "errResetBtn": "Restablecer"
   },
   "pt": {
     "name": "Português",
@@ -1084,7 +1120,13 @@ const messages = {
     "confirmDeleteTripBody": "Remove este livro permanentemente deste navegador (os outros são mantidos).",
     "toastTripDeleted": "Viagem excluída.",
     "toastTripCreated": "Nova viagem criada.",
-    "toastErrLastTrip": "Mantenha pelo menos 1 viagem."
+    "toastErrLastTrip": "Mantenha pelo menos 1 viagem.",
+    "shareApp": "Compartilhar TripTax",
+    "shareAppText": "Divisor de despesas de viagem sem cadastro com cálculo tax-free, offline.",
+    "toastAppShared": "Link copiado!",
+    "errBannerMsg": "Ocorreu um erro. Recarregue ou redefina os dados locais para recuperar.",
+    "errReloadBtn": "Recarregar",
+    "errResetBtn": "Redefinir"
   },
   "fr": {
     "name": "Français",
@@ -1239,7 +1281,13 @@ const messages = {
     "confirmDeleteTripBody": "Supprime définitivement ce carnet de ce navigateur (les autres restent intacts).",
     "toastTripDeleted": "Carnet supprimé.",
     "toastTripCreated": "Nouveau carnet créé.",
-    "toastErrLastTrip": "Conservez au moins 1 carnet."
+    "toastErrLastTrip": "Conservez au moins 1 carnet.",
+    "shareApp": "Partager TripTax",
+    "shareAppText": "Partage de frais de voyage sans inscription avec calcul détaxe, utilisable hors ligne.",
+    "toastAppShared": "Lien copié !",
+    "errBannerMsg": "Une erreur est survenue. Rechargez ou réinitialisez les données locales.",
+    "errReloadBtn": "Recharger",
+    "errResetBtn": "Réinitialiser"
   },
   "de": {
     "name": "Deutsch",
@@ -1394,7 +1442,13 @@ const messages = {
     "confirmDeleteTripBody": "Entfernt dieses Reisebuch dauerhaft aus diesem Browser (andere bleiben erhalten).",
     "toastTripDeleted": "Reise gelöscht.",
     "toastTripCreated": "Neue Reise erstellt.",
-    "toastErrLastTrip": "Mindestens 1 Reise behalten."
+    "toastErrLastTrip": "Mindestens 1 Reise behalten.",
+    "shareApp": "TripTax teilen",
+    "shareAppText": "Reisekosten ohne Anmeldung teilen inkl. Tax-Free-Rechner – auch offline.",
+    "toastAppShared": "Link kopiert!",
+    "errBannerMsg": "Ein Fehler ist aufgetreten. Neu laden oder lokale Daten zurücksetzen.",
+    "errReloadBtn": "Neu laden",
+    "errResetBtn": "Zurücksetzen"
   },
   "it": {
     "name": "Italiano",
@@ -1549,7 +1603,13 @@ const messages = {
     "confirmDeleteTripBody": "Rimuove definitivamente questo libro dal browser (gli altri restano invariati).",
     "toastTripDeleted": "Viaggio eliminato.",
     "toastTripCreated": "Nuovo viaggio creato.",
-    "toastErrLastTrip": "Mantieni almeno 1 viaggio."
+    "toastErrLastTrip": "Mantieni almeno 1 viaggio.",
+    "shareApp": "Condividi TripTax",
+    "shareAppText": "Divisione spese di viaggio senza registrazione con calcolo tax-free, anche offline.",
+    "toastAppShared": "Link copiato!",
+    "errBannerMsg": "Si è verificato un errore. Ricarica o ripristina i dati locali.",
+    "errReloadBtn": "Ricarica",
+    "errResetBtn": "Ripristina"
   },
   "ru": {
     "name": "Русский",
@@ -1704,7 +1764,13 @@ const messages = {
     "confirmDeleteTripBody": "Поездка будет навсегда удалена из браузера (остальные сохранятся).",
     "toastTripDeleted": "Поездка удалена.",
     "toastTripCreated": "Создана новая поездка.",
-    "toastErrLastTrip": "Оставьте хотя бы 1 поездку."
+    "toastErrLastTrip": "Оставьте хотя бы 1 поездку.",
+    "shareApp": "Поделиться TripTax",
+    "shareAppText": "Деление расходов в поездке без регистрации с расчётом tax-free, работает офлайн.",
+    "toastAppShared": "Ссылка скопирована!",
+    "errBannerMsg": "Произошла ошибка. Перезагрузите страницу или сбросьте локальные данные.",
+    "errReloadBtn": "Обновить",
+    "errResetBtn": "Сбросить"
   },
   "tr": {
     "name": "Türkçe",
@@ -1859,7 +1925,13 @@ const messages = {
     "confirmDeleteTripBody": "Bu gezi defteri tarayıcıdan kalıcı olarak silinir (diğerleri korunur).",
     "toastTripDeleted": "Gezi silindi.",
     "toastTripCreated": "Yeni gezi oluşturuldu.",
-    "toastErrLastTrip": "En az 1 gezi kalsın."
+    "toastErrLastTrip": "En az 1 gezi kalsın.",
+    "shareApp": "TripTax’ı paylaş",
+    "shareAppText": "Kayıtsız seyahat masraf paylaşımı ve tax-free hesaplayıcı — çevrimdışı çalışır.",
+    "toastAppShared": "Bağlantı kopyalandı!",
+    "errBannerMsg": "Bir sorun oluştu. Yeniden yükleyin veya yerel verileri sıfırlayın.",
+    "errReloadBtn": "Yeniden yükle",
+    "errResetBtn": "Verileri sıfırla"
   },
   "ar": {
     "name": "العربية",
@@ -2014,7 +2086,13 @@ const messages = {
     "confirmDeleteTripBody": "سيتم حذف هذا الدفتر نهائياً من المتصفح مع الاحتفاظ بالدفاتر الأخرى.",
     "toastTripDeleted": "تم حذف الرحلة.",
     "toastTripCreated": "تم إنشاء رحلة جديدة.",
-    "toastErrLastTrip": "احتفظ برحلة واحدة على الأقل."
+    "toastErrLastTrip": "احتفظ برحلة واحدة على الأقل.",
+    "shareApp": "مشاركة TripTax",
+    "shareAppText": "تقسيم مصاريف السفر بدون تسجيل مع حساب الإعفاء الضريبي ويعمل دون إنترنت.",
+    "toastAppShared": "تم نسخ الرابط!",
+    "errBannerMsg": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط البيانات المحلية.",
+    "errReloadBtn": "إعادة التحميل",
+    "errResetBtn": "إعادة الضبط"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2169,7 +2247,13 @@ const messages = {
     "confirmDeleteTripBody": "यह बही इस ब्राउज़र से स्थायी रूप से हट जाएगी (अन्य बहियाँ सुरक्षित रहेंगी)।",
     "toastTripDeleted": "यात्रा हटा दी गई।",
     "toastTripCreated": "नई यात्रा बनाई गई।",
-    "toastErrLastTrip": "कम से कम 1 यात्रा रखें।"
+    "toastErrLastTrip": "कम से कम 1 यात्रा रखें।",
+    "shareApp": "TripTax साझा करें",
+    "shareAppText": "बिना साइन-अप यात्रा खर्च विभाजन और टैक्स-फ्री कैलकुलेटर, ऑफ़लाइन भी चलता है।",
+    "toastAppShared": "लिंक कॉपी किया गया!",
+    "errBannerMsg": "कोई त्रुटि हुई। पुनः लोड करें या स्थानीय डेटा रीसेट करें।",
+    "errReloadBtn": "रीलोड करें",
+    "errResetBtn": "रीसेट करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2324,7 +2408,13 @@ const messages = {
     "confirmDeleteTripBody": "এই ব্রাউজার থেকে বর্তমান খাতাটি স্থায়ীভাবে মুছে যাবে (অন্যগুলো ঠিক থাকবে)।",
     "toastTripDeleted": "ভ্রমণ মুছে ফেলা হয়েছে।",
     "toastTripCreated": "নতুন ভ্রমণ তৈরি হয়েছে।",
-    "toastErrLastTrip": "অন্তত ১টি ভ্রমণ রাখুন।"
+    "toastErrLastTrip": "অন্তত ১টি ভ্রমণ রাখুন।",
+    "shareApp": "TripTax শেয়ার করুন",
+    "shareAppText": "সাইন-আপ ছাড়াই ভ্রমণ খরচ ভাগ ও ট্যাক্স-ফ্রি ক্যালকুলেটর, অফলাইনেও চলে।",
+    "toastAppShared": "লিঙ্ক কপি হয়েছে!",
+    "errBannerMsg": "একটি সমস্যা হয়েছে। রিলোড করুন বা স্থানীয় ডেটা রিসেট করুন।",
+    "errReloadBtn": "রিলোড",
+    "errResetBtn": "রিসেট"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2479,7 +2569,13 @@ const messages = {
     "confirmDeleteTripBody": "Menghapus buku ini secara permanen dari browser (buku lain tetap aman).",
     "toastTripDeleted": "Perjalanan dihapus.",
     "toastTripCreated": "Perjalanan baru dibuat.",
-    "toastErrLastTrip": "Sisakan minimal 1 perjalanan."
+    "toastErrLastTrip": "Sisakan minimal 1 perjalanan.",
+    "shareApp": "Bagikan TripTax",
+    "shareAppText": "Patungan liburan tanpa daftar dengan kalkulator tax-free, bisa offline.",
+    "toastAppShared": "Tautan disalin!",
+    "errBannerMsg": "Terjadi kesalahan. Muat ulang atau reset data lokal untuk memulihkan.",
+    "errReloadBtn": "Muat ulang",
+    "errResetBtn": "Reset data"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2634,7 +2730,13 @@ const messages = {
     "confirmDeleteTripBody": "Xoá vĩnh viễn sổ này khỏi trình duyệt (các sổ khác vẫn giữ nguyên).",
     "toastTripDeleted": "Đã xoá chuyến đi.",
     "toastTripCreated": "Đã tạo chuyến đi mới.",
-    "toastErrLastTrip": "Cần giữ lại ít nhất 1 chuyến đi."
+    "toastErrLastTrip": "Cần giữ lại ít nhất 1 chuyến đi.",
+    "shareApp": "Chia sẻ TripTax",
+    "shareAppText": "Chia tiền du lịch không cần đăng ký, tính hoàn thuế ngoại tuyến.",
+    "toastAppShared": "Đã sao chép liên kết!",
+    "errBannerMsg": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại dữ liệu cục bộ để khôi phục.",
+    "errReloadBtn": "Tải lại",
+    "errResetBtn": "Đặt lại dữ liệu"
   },
   "th": {
     "name": "ไทย",
@@ -2789,7 +2891,13 @@ const messages = {
     "confirmDeleteTripBody": "จะลบสมุดทริปนี้ออกจากเบราว์เซอร์ถาวร (ทริปอื่นยังคงอยู่)",
     "toastTripDeleted": "ลบทริปแล้ว",
     "toastTripCreated": "สร้างทริปใหม่แล้ว",
-    "toastErrLastTrip": "ต้องเก็บไว้อย่างน้อย 1 ทริป"
+    "toastErrLastTrip": "ต้องเก็บไว้อย่างน้อย 1 ทริป",
+    "shareApp": "แชร์ TripTax",
+    "shareAppText": "หารค่าเที่ยวไม่ต้องสมัคร พร้อมคำนวณ tax-free ใช้งานออฟไลน์ได้",
+    "toastAppShared": "คัดลอกลิงก์แล้ว!",
+    "errBannerMsg": "เกิดข้อผิดพลาด โหลดหน้าใหม่หรือรีเซ็ตข้อมูลในเครื่องเพื่อกู้คืน",
+    "errReloadBtn": "โหลดใหม่",
+    "errResetBtn": "รีเซ็ตข้อมูล"
   }
 };
 

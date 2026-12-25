@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#FAF8F5">
   <meta name="description" content="TripTax — No-signup travel expense splitter with multi-country tax-free threshold radar (JP/KR/EU), overseas card cashback, multi-ledger switcher, CSV export, and minimal-transfer settlement.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TripTax — Travel Split &amp; Tax-Free Calculator">
+  <meta property="og:description" content="No-signup travel expense splitter with multi-country tax-free threshold radar (JP/KR/EU), overseas card cashback, multi-ledger switcher, CSV export, and minimal-transfer settlement.">
   <title>TripTax</title>
   <meta name="apple-mobile-web-app-title" content="TripTax">
   <meta name="application-name" content="TripTax">
@@ -258,7 +261,7 @@
               </div>
               <div class="radar-total num" id="radarTotalVal">¥5,060</div>
             </div>
-            <div class="progress-track">
+            <div class="progress-track" id="radarProgressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="radarStatusText">
               <div class="progress-fill" id="radarFill"></div>
             </div>
             <div class="radar-hint">
@@ -373,6 +376,12 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" type="submit" aria-label="Close">×</button>
     </form>
+    <div class="help-share-row">
+      <button id="shareAppBtn" class="btn-share-app" type="button">
+        <span aria-hidden="true">📤</span>
+        <span data-text="shareApp">Share TripTax</span>
+      </button>
+    </div>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>

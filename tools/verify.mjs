@@ -360,3 +360,27 @@ test('qr.js helper must be called directly instead of QrEncode.encodeQR', () => 
     assert.doesNotMatch(read(file), /\bQrEncode\.encodeQR\b/, file + ' must call QrEncode(url, ...) directly');
   }
 });
+
+test('R2 compliance: OG meta, design tokens, reduced-motion, R053 share and defensive error handler', () => {
+  const page = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  assert.match(page, /<meta property="og:type" content="website">/);
+  assert.match(page, /<meta property="og:title" content="[^"]+">/);
+  assert.match(page, /<meta property="og:description" content="[^"]+">/);
+  const dialog = page.match(/<dialog[\s\S]*?<\/dialog>/)[0];
+  assert.match(dialog, /id="shareAppBtn"/);
+  assert.ok(dialog.indexOf('id="shareAppBtn"') < dialog.indexOf('id="offline"'), 'R053 share button should sit at top of Help');
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min: 44px']) {
+    assert.ok(css.includes(token), 'Missing token ' + token);
+  }
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(app, /addEventListener\('error'/);
+  assert.match(app, /addEventListener\('unhandledrejection'/);
+  assert.match(app, /schemaVersion/);
+  assert.match(app, /e\.key === '\?'/);
+  assert.equal(messages['zh-TW'].toastReadonly.includes(messages['zh-TW'].roClone), true);
+  assert.equal(messages.en.toastReadonly.includes(messages.en.roClone), true);
+  assert.equal(messages['zh-CN'].toastReadonly.includes(messages['zh-CN'].roClone), true);
+  assert.ok(existsSync('.github/workflows/verify.yml'));
+});
