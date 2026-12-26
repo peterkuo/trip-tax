@@ -65,26 +65,52 @@
   --tap-min: 44px;
   --font: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 
-  /* Safe area extra top gap for notched phones */
-  --top-gap: 40px;
-}
-
-@supports (height: 1svh) {
-  :root {
-    --top-gap: clamp(40px, 6svh, 72px);
-  }
-}
-
-@media (max-height: 500px) {
-  :root {
-    --top-gap: 28px;
-  }
+  /* Compact safe area extra top gap for notched phones */
+  --top-gap: 6px;
 }
 
 @media (min-width: 940px) {
   :root {
-    --top-gap: 10px;
+    --top-gap: 8px;
   }
+}
+
+.ico {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.ico-sm {
+  width: 14px;
+  height: 14px;
+}
+
+.ico-tab {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.kicker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hash-ico {
+  margin-top: 2px;
+  color: var(--emerald-ink);
 }
 
 * {
@@ -888,7 +914,7 @@ h1, h2, h3, p {
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 12px 14px;
+  padding: 10px 12px;
   margin-bottom: 14px;
   transition: background 0.18s, border-color 0.18s;
 }
@@ -898,8 +924,15 @@ h1, h2, h3, p {
   border-color: var(--blue-border);
 }
 
+.toggle-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .toggle-head {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   min-height: var(--tap-min);
   border: none;
   background: transparent;
@@ -913,6 +946,34 @@ h1, h2, h3, p {
   font-family: var(--font);
   color: inherit;
   touch-action: manipulation;
+}
+
+.card-rates-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.card-rates-btn:hover,
+.card-rates-btn[aria-expanded="true"] {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--surface);
 }
 
 .toggle-text-wrap {
@@ -968,16 +1029,12 @@ h1, h2, h3, p {
 }
 
 .card-rates-row {
-  display: none;
+  display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px dashed var(--blue-border);
-}
-
-.toggle-card.active .card-rates-row {
-  display: grid;
 }
 
 .mini-input-group {
@@ -1155,6 +1212,60 @@ h1, h2, h3, p {
   display: flex;
 }
 
+.custom-split-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border-strong);
+  margin-bottom: 4px;
+}
+
+.custom-unit-group {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.custom-unit-btn {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.custom-unit-btn.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.custom-fill-btn {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--blue-border);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.custom-fill-btn:hover {
+  border-color: var(--blue);
+}
+
 .custom-split-row {
   display: flex;
   align-items: center;
@@ -1205,6 +1316,13 @@ h1, h2, h3, p {
   gap: 8px;
   touch-action: manipulation;
   transition: transform 0.12s, background 0.15s;
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
 .btn-primary:hover {
@@ -2317,12 +2435,15 @@ dialog pre {
   gap: 8px;
 }
 
-/* Toast */
+/* Toast (R098 Top Layer) */
 .toast {
   position: fixed;
+  inset: auto;
   top: calc(env(safe-area-inset-top, 0px) + var(--top-gap) + 62px);
   left: 50%;
   transform: translateX(-50%) translateY(-16px);
+  margin: 0;
+  border: none;
   z-index: 100;
   background: #1C1917;
   color: #fff;
@@ -2336,11 +2457,40 @@ dialog pre {
   transition: opacity 0.22s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   max-width: 92vw;
   text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+.toast.has-undo {
+  pointer-events: auto;
+  padding: 6px 8px 6px 16px;
+}
+
+.toast-undo-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #93C5FD;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 800;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.toast-undo-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
 }
 
 .empty-state {
@@ -2450,7 +2600,7 @@ dialog pre {
       <div class="trip-top">
         <div class="trip-title-wrap">
           <div class="trip-kicker">
-            <span dir="ltr">✈ TRIP LEDGER</span>
+            <span dir="ltr" class="kicker-label"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg> TRIP LEDGER</span>
             <select id="ledgerSelect" class="ledger-select" aria-label="Switch trip ledger"></select>
           </div>
           <h1 class="trip-title" id="tripTitle">Tokyo 5-Day Trip</h1>
@@ -2458,7 +2608,6 @@ dialog pre {
         </div>
         <div class="trip-actions">
           <button class="btn-outline btn-sm" id="manageTripBtn" type="button" data-text="manageTrip">Trip &amp; People</button>
-          <button class="btn-outline btn-sm" id="resetDemoBtn" type="button" data-text="resetDemo">Reset Demo</button>
         </div>
       </div>
       <div class="trip-kpis">
@@ -2485,15 +2634,15 @@ dialog pre {
       <!-- Left Column (Desktop): Add Expense & Tax-Free Radar -->
       <div class="left-col">
         <div class="desktop-left-tabs" role="tablist">
-          <button class="desktop-tab-btn active" data-left-tab="add" type="button" role="tab" aria-selected="true"><span aria-hidden="true">✍️</span> <span data-text="tabAdd">Add Expense</span></button>
-          <button class="desktop-tab-btn" data-left-tab="radar" type="button" role="tab" aria-selected="false"><span aria-hidden="true">🛍️</span> <span data-text="tabRadar">Tax-Free Radar</span></button>
+          <button class="desktop-tab-btn active" data-left-tab="add" type="button" role="tab" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> <span data-text="tabAdd">Add Expense</span></button>
+          <button class="desktop-tab-btn" data-left-tab="radar" type="button" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> <span data-text="tabRadar">Tax-Free Radar</span></button>
         </div>
 
         <!-- TAB 1: Add / Edit Expense -->
         <section class="card" id="paneAdd">
           <div class="card-header">
             <div>
-              <h2 class="card-title"><span aria-hidden="true">✍️</span> <span id="addFormTitle" data-text="addTitle">Add Expense (Tax × Card Calc)</span></h2>
+              <h2 class="card-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> <span id="addFormTitle" data-text="addTitle">Add Expense (Tax × Card Calc)</span></h2>
               <p class="card-subtitle" data-text="addSub">Auto-deduct tax-free refund &amp; card cashback for true TWD net cost</p>
             </div>
             <button type="button" class="btn-outline btn-xs" id="cancelEditBtn" data-text="btnCancelEdit" hidden>Cancel Edit</button>
@@ -2519,7 +2668,7 @@ dialog pre {
                 <option value="EUR">EUR €</option>
                 <option value="USD">USD $</option>
               </select>
-              <input class="input amount-input num" id="expAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="5500" value="6600">
+              <input class="input amount-input num" id="expAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="6600">
             </div>
           </div>
 
@@ -2537,14 +2686,20 @@ dialog pre {
 
           <!-- Credit Card Fee vs Cashback Toggle -->
           <div class="toggle-card active" id="cardToggleBox">
-            <button type="button" class="toggle-head" id="cardToggleHead" aria-expanded="true">
-              <span class="toggle-text-wrap">
-                <span class="toggle-title"><span aria-hidden="true">💳</span> <span data-text="cardTitle">Overseas Card Cashback</span></span>
-                <span class="toggle-desc num" id="cardSummaryDesc">Fee 1.5% vs Reward 3.0% → Net +1.5%</span>
-              </span>
-              <span class="switch" aria-hidden="true"></span>
-            </button>
-            <div class="card-rates-row">
+            <div class="toggle-bar">
+              <button type="button" class="toggle-head" id="cardToggleHead" aria-pressed="true">
+                <span class="toggle-text-wrap">
+                  <span class="toggle-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> <span data-text="cardTitle">Overseas Card Cashback</span></span>
+                  <span class="toggle-desc num" id="cardSummaryDesc">Fee 1.5% vs Reward 3.0% → Net +1.5%</span>
+                </span>
+                <span class="switch" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="card-rates-btn" id="cardRatesToggleBtn" aria-expanded="false" aria-controls="cardRatesRow">
+                <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span data-text="cardEditRates">Rates</span>
+              </button>
+            </div>
+            <div class="card-rates-row" id="cardRatesRow" hidden>
               <div class="mini-input-group">
                 <label for="cardFeeInput" data-text="cardFeeLabel">FX Fee</label>
                 <div class="mini-input-wrap">
@@ -2613,7 +2768,7 @@ dialog pre {
         <section class="card pane-hidden-mobile" id="paneRadar">
           <div class="card-header">
             <div>
-              <h2 class="card-title"><span aria-hidden="true">🛍️</span> <span data-text="radarTitle">Tax-Free Threshold Radar</span></h2>
+              <h2 class="card-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> <span data-text="radarTitle">Tax-Free Threshold Radar</span></h2>
               <p class="card-subtitle" data-text="radarSub">Track JP ¥5,500, KR ₩15,000, or custom EU thresholds</p>
             </div>
           </div>
@@ -2667,7 +2822,7 @@ dialog pre {
           <div class="cart-list" id="radarCartList"></div>
 
           <button type="button" class="btn-emerald" id="radarSendToAddBtn">
-            <span aria-hidden="true">🚀</span> <span data-text="radarSendBtn">Send Basket Total to "Add Expense"</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> <span data-text="radarSendBtn">Send Basket Total to "Add Expense"</span>
           </button>
         </section>
       </div>
@@ -2678,7 +2833,7 @@ dialog pre {
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title"><span aria-hidden="true">💸</span> <span data-text="settleTitle">Min-Transfer Settlement</span></h2>
+              <h2 class="card-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> <span data-text="settleTitle">Min-Transfer Settlement</span></h2>
               <p class="card-subtitle" data-text="settleSub">Greedy min-cash-flow algorithm minimizes bank transfers</p>
             </div>
             <span class="settle-pill num" id="settleCountBadge">0 Transfers</span>
@@ -2700,15 +2855,15 @@ dialog pre {
           <!-- Share Buttons (R053: Main workspace — result/snapshot sharing) -->
           <div class="share-actions">
             <button type="button" class="btn-line" id="copyLineBtn">
-              <span aria-hidden="true">💬</span> <span data-text="btnCopyLine">Copy LINE Settlement Text</span>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> <span data-text="btnCopyLine">Copy LINE Settlement Text</span>
             </button>
             <button type="button" class="btn-outline" id="copyHashBtn">
-              <span aria-hidden="true">🔗</span> <span data-text="btnCopyHash">Copy Read-Only Share URL</span>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> <span data-text="btnCopyHash">Copy Read-Only Share URL</span>
             </button>
           </div>
 
           <div class="hash-hint">
-            <span aria-hidden="true">🛡️</span>
+            <svg class="ico ico-sm hash-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span data-text="hashHint">Snapshot encoded in URL Hash. Friends open without login to view read-only settlement—zero edit conflicts.</span>
           </div>
         </section>
@@ -2717,7 +2872,7 @@ dialog pre {
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title"><span aria-hidden="true">🧾</span> <span data-text="ledgerTitle">Trip Expense Ledger</span></h2>
+              <h2 class="card-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg> <span data-text="ledgerTitle">Trip Expense Ledger</span></h2>
               <p class="card-subtitle" data-text="ledgerSub">All amounts reflect true net TWD after tax-free &amp; card rewards</p>
             </div>
             <div class="ledger-head-right">
@@ -2734,16 +2889,16 @@ dialog pre {
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-tabs" aria-label="Primary navigation">
     <button type="button" class="mobile-tab-btn active" data-mobile-tab="add">
-      <span class="tab-ico" aria-hidden="true">✍️</span>
+      <svg class="tab-ico ico-tab" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       <span data-text="tabAdd">Add Expense</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-mobile-tab="radar">
-      <span class="tab-ico" aria-hidden="true">🛍️</span>
+      <svg class="tab-ico ico-tab" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
       <span data-text="tabRadarShort">Tax Radar</span>
       <span class="tab-badge" id="mobileRadarBadge">!</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-mobile-tab="settle">
-      <span class="tab-ico" aria-hidden="true">💸</span>
+      <svg class="tab-ico ico-tab" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
       <span data-text="tabSettleShort">Settle &amp; List</span>
       <span class="tab-badge emerald-bg num" id="mobileSettleBadge">0</span>
     </button>
@@ -2757,7 +2912,7 @@ dialog pre {
     </form>
     <div class="help-share-row">
       <button id="shareAppBtn" class="btn-share-app" type="button">
-        <span aria-hidden="true">📤</span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         <span data-text="shareApp">Share TripTax</span>
       </button>
     </div>
@@ -2803,7 +2958,7 @@ SOFTWARE.</pre></details>
   <div class="modal-backdrop" id="lineModal" role="dialog" aria-modal="true" aria-labelledby="lineModalTitle">
     <div class="modal-box">
       <div class="card-header modal-header">
-        <h3 class="card-title" id="lineModalTitle"><span aria-hidden="true">💬</span> <span data-text="modalLineTitle">LINE Settlement Text Copied</span></h3>
+        <h3 class="card-title" id="lineModalTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> <span data-text="modalLineTitle">LINE Settlement Text Copied</span></h3>
         <button type="button" class="modal-close" id="closeLineModal" aria-label="Close">✕</button>
       </div>
       <p class="card-subtitle" data-text="modalLineSub">Paste directly into your LINE group chat with savings &amp; exact transfers:</p>
@@ -2819,7 +2974,7 @@ SOFTWARE.</pre></details>
   <div class="modal-backdrop" id="shareUrlModal" role="dialog" aria-modal="true" aria-labelledby="shareUrlTitle">
     <div class="modal-box">
       <div class="card-header modal-header">
-        <h3 class="card-title" id="shareUrlTitle"><span aria-hidden="true">🔗</span> <span data-text="modalShareTitle">Read-Only Share URL</span></h3>
+        <h3 class="card-title" id="shareUrlTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> <span data-text="modalShareTitle">Read-Only Share URL</span></h3>
         <button type="button" class="modal-close" id="closeShareUrlModal" aria-label="Close">✕</button>
       </div>
       <p class="card-subtitle" data-text="modalShareSub">Snapshot is encoded after #share=. Nothing is uploaded to any server.</p>
@@ -2835,7 +2990,7 @@ SOFTWARE.</pre></details>
   <div class="modal-backdrop" id="rateModal" role="dialog" aria-modal="true" aria-labelledby="rateModalTitle">
     <div class="modal-box">
       <div class="card-header modal-header">
-        <h3 class="card-title" id="rateModalTitle"><span aria-hidden="true">💱</span> <span data-text="modalRateTitle">Custom FX Rates (to TWD)</span></h3>
+        <h3 class="card-title" id="rateModalTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg> <span data-text="modalRateTitle">Custom FX Rates (to TWD)</span></h3>
         <button type="button" class="modal-close" id="closeRateModal" aria-label="Close">✕</button>
       </div>
       <div class="field">
@@ -2862,7 +3017,7 @@ SOFTWARE.</pre></details>
   <div class="modal-backdrop" id="tripModal" role="dialog" aria-modal="true" aria-labelledby="tripModalTitle">
     <div class="modal-box">
       <div class="card-header modal-header">
-        <h3 class="card-title" id="tripModalTitle"><span aria-hidden="true">🧳</span> <span data-text="modalTripTitle">Trip &amp; Travelers</span></h3>
+        <h3 class="card-title" id="tripModalTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> <span data-text="modalTripTitle">Trip &amp; Travelers</span></h3>
         <button type="button" class="modal-close" id="closeTripModal" aria-label="Close">✕</button>
       </div>
       <div class="field">
@@ -2879,7 +3034,7 @@ SOFTWARE.</pre></details>
       </div>
       <div class="modal-actions modal-actions-stack">
         <button type="button" class="btn-primary" id="saveTripBtn" data-text="btnSaveTrip">Save Changes</button>
-        <button type="button" class="btn-outline btn-danger-outline" id="newBlankTripBtn" data-text="btnNewBlankTrip">Start Blank Trip (Clear Expenses)</button>
+        <button type="button" class="btn-outline" id="resetDemoBtn" data-text="resetDemo">Reset Demo</button>
         <button type="button" class="btn-outline btn-danger-outline" id="deleteTripBtn" data-text="deleteTripBtn" hidden>Delete This Trip</button>
       </div>
     </div>
@@ -2897,10 +3052,10 @@ SOFTWARE.</pre></details>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Toast (R098 Top Layer) -->
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -2982,7 +3137,7 @@ const messages = {
     "labelPayer": "Paid By",
     "labelSplit": "Split Between",
     "splitEqual": "Split Equally",
-    "splitCustom": "Custom TWD",
+    "splitCustom": "Custom Split",
     "btnAddExpense": "Add to Ledger & Recalculate",
     "radarTitle": "Tax-Free Threshold Radar",
     "radarSub": "Track JP ¥5,500, KR ₩15,000, or custom EU thresholds",
@@ -2993,10 +3148,10 @@ const messages = {
     "clearCart": "Clear",
     "radarSendBtn": "Send Basket Total to “Add Expense”",
     "settleTitle": "Min-Transfer Settlement",
-    "settleSub": "Greedy min-cash-flow algorithm minimizes bank transfers",
+    "settleSub": "Auto-offsets mutual debts into the fewest possible transfers",
     "btnCopyLine": "Copy LINE Settlement Text",
     "btnCopyHash": "Copy Read-Only Share URL",
-    "hashHint": "Snapshot encoded in URL fragment (#share=). Friends open without login to view read-only settlement—zero edit conflicts.",
+    "hashHint": "Data lives right inside the URL—nothing is sent to any server. Friends open read-only with zero edit conflicts.",
     "ledgerTitle": "Trip Expense Ledger",
     "ledgerSub": "All amounts reflect true net TWD after tax-free & card rewards",
     "modalLineTitle": "LINE Settlement Text Copied",
@@ -3065,7 +3220,14 @@ const messages = {
     "toastAppShared": "App link copied!",
     "errBannerMsg": "Something went wrong. Reload or reset local data to recover.",
     "errReloadBtn": "Reload",
-    "errResetBtn": "Reset Data"
+    "errResetBtn": "Reset Data",
+    "btnUndo": "Undo",
+    "cardEditRates": "Rates",
+    "customSplitForeign": "Receipt",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Split rest",
+    "toastCartCleared": "Basket cleared.",
+    "toastUndone": "Action undone."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -3154,10 +3316,10 @@ const messages = {
     "clearCart": "清空",
     "radarSendBtn": "整車帶入「記一筆」直接入帳",
     "settleTitle": "最少轉帳結算",
-    "settleSub": "貪婪最小現金流演算法，省去來回轉帳麻煩",
+    "settleSub": "自動合併互抵，全團最少筆數一次結清",
     "btnCopyLine": "複製 LINE 群組結帳清單",
     "btnCopyHash": "複製唯讀分享網址",
-    "hashHint": "網址內嵌帳本快照（#share=），旅伴免註冊點開即看唯讀結算；防多人同時編輯互相覆蓋。",
+    "hashHint": "資料直接存在網址裡，不經過任何伺服器；旅伴免登入點開即看唯讀結算，不怕互相覆蓋。",
     "ledgerTitle": "旅遊消費明細",
     "ledgerSub": "所有金額均已換算為退稅＋刷卡後的真實台幣淨額",
     "modalLineTitle": "LINE 群組結帳文字已複製",
@@ -3226,7 +3388,14 @@ const messages = {
     "toastAppShared": "已複製正式網址！",
     "errBannerMsg": "發生未預期的錯誤，可重新載入或重設本機資料來恢復。",
     "errReloadBtn": "重新載入",
-    "errResetBtn": "重設資料"
+    "errResetBtn": "重設資料",
+    "btnUndo": "復原",
+    "cardEditRates": "費率",
+    "customSplitForeign": "原幣",
+    "customSplitTwd": "台幣",
+    "customSplitFill": "平分餘額",
+    "toastCartCleared": "已清空購物籃",
+    "toastUndone": "已復原"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -3315,10 +3484,10 @@ const messages = {
     "clearCart": "清空",
     "radarSendBtn": "整车带入“记一笔”",
     "settleTitle": "最少转账结算",
-    "settleSub": "贪婪最小现金流算法，减少来回转账",
+    "settleSub": "自动合并互抵，全团最少笔数一次结清",
     "btnCopyLine": "复制群聊结账清单",
     "btnCopyHash": "复制只读分享链接",
-    "hashHint": "链接内嵌账本快照（#share=），免注册查看只读结算。",
+    "hashHint": "数据直接保存在网址中，不经过任何服务器；同行免登录点开即看只读结算，不怕互相覆盖。",
     "ledgerTitle": "旅游消费明细",
     "ledgerSub": "金额均为退税与刷卡后的真实台币净额",
     "modalLineTitle": "结账文字已复制",
@@ -3387,7 +3556,14 @@ const messages = {
     "toastAppShared": "已复制正式网址！",
     "errBannerMsg": "发生未预期的错误，可重新加载或重设本地数据恢复。",
     "errReloadBtn": "重新加载",
-    "errResetBtn": "重设数据"
+    "errResetBtn": "重设数据",
+    "btnUndo": "撤销",
+    "cardEditRates": "费率",
+    "customSplitForeign": "原币",
+    "customSplitTwd": "台币",
+    "customSplitFill": "平分余额",
+    "toastCartCleared": "已清空购物篮",
+    "toastUndone": "已撤销"
   },
   "ja": {
     "name": "日本語",
@@ -3548,7 +3724,14 @@ const messages = {
     "toastAppShared": "リンクをコピーしました！",
     "errBannerMsg": "エラーが発生しました。再読み込みかデータの初期化で復旧できます。",
     "errReloadBtn": "再読み込み",
-    "errResetBtn": "データを初期化"
+    "errResetBtn": "データを初期化",
+    "btnUndo": "元に戻す",
+    "cardEditRates": "料率",
+    "customSplitForeign": "現地通貨",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "残りを均等割",
+    "toastCartCleared": "バスケットを空にしました。",
+    "toastUndone": "操作を取り消しました。"
   },
   "ko": {
     "name": "한국어",
@@ -3709,7 +3892,14 @@ const messages = {
     "toastAppShared": "앱 링크가 복사되었습니다!",
     "errBannerMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 데이터를 초기화해 복구하세요.",
     "errReloadBtn": "새로고침",
-    "errResetBtn": "데이터 초기화"
+    "errResetBtn": "데이터 초기화",
+    "btnUndo": "실행 취소",
+    "cardEditRates": "요율",
+    "customSplitForeign": "영수증 통화",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "잔액 균등분배",
+    "toastCartCleared": "장바구니를 비웠습니다.",
+    "toastUndone": "실행 취소되었습니다."
   },
   "es": {
     "name": "Español",
@@ -3870,7 +4060,14 @@ const messages = {
     "toastAppShared": "¡Enlace copiado!",
     "errBannerMsg": "Algo salió mal. Recarga o restablece los datos locales para recuperar.",
     "errReloadBtn": "Recargar",
-    "errResetBtn": "Restablecer"
+    "errResetBtn": "Restablecer",
+    "btnUndo": "Deshacer",
+    "cardEditRates": "Tasas",
+    "customSplitForeign": "Recibo",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Repartir resto",
+    "toastCartCleared": "Cesta vaciada.",
+    "toastUndone": "Acción deshecha."
   },
   "pt": {
     "name": "Português",
@@ -4031,7 +4228,14 @@ const messages = {
     "toastAppShared": "Link copiado!",
     "errBannerMsg": "Ocorreu um erro. Recarregue ou redefina os dados locais para recuperar.",
     "errReloadBtn": "Recarregar",
-    "errResetBtn": "Redefinir"
+    "errResetBtn": "Redefinir",
+    "btnUndo": "Desfazer",
+    "cardEditRates": "Taxas",
+    "customSplitForeign": "Recibo",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Dividir resto",
+    "toastCartCleared": "Cesta limpa.",
+    "toastUndone": "Ação desfeita."
   },
   "fr": {
     "name": "Français",
@@ -4192,7 +4396,14 @@ const messages = {
     "toastAppShared": "Lien copié !",
     "errBannerMsg": "Une erreur est survenue. Rechargez ou réinitialisez les données locales.",
     "errReloadBtn": "Recharger",
-    "errResetBtn": "Réinitialiser"
+    "errResetBtn": "Réinitialiser",
+    "btnUndo": "Annuler",
+    "cardEditRates": "Taux",
+    "customSplitForeign": "Reçu",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Partager le reste",
+    "toastCartCleared": "Panier vidé.",
+    "toastUndone": "Action annulée."
   },
   "de": {
     "name": "Deutsch",
@@ -4353,7 +4564,14 @@ const messages = {
     "toastAppShared": "Link kopiert!",
     "errBannerMsg": "Ein Fehler ist aufgetreten. Neu laden oder lokale Daten zurücksetzen.",
     "errReloadBtn": "Neu laden",
-    "errResetBtn": "Zurücksetzen"
+    "errResetBtn": "Zurücksetzen",
+    "btnUndo": "Rückgängig",
+    "cardEditRates": "Sätze",
+    "customSplitForeign": "Beleg",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Rest teilen",
+    "toastCartCleared": "Korb geleert.",
+    "toastUndone": "Rückgängig gemacht."
   },
   "it": {
     "name": "Italiano",
@@ -4514,7 +4732,14 @@ const messages = {
     "toastAppShared": "Link copiato!",
     "errBannerMsg": "Si è verificato un errore. Ricarica o ripristina i dati locali.",
     "errReloadBtn": "Ricarica",
-    "errResetBtn": "Ripristina"
+    "errResetBtn": "Ripristina",
+    "btnUndo": "Annulla",
+    "cardEditRates": "Tassi",
+    "customSplitForeign": "Scontrino",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Dividi resto",
+    "toastCartCleared": "Carrello svuotato.",
+    "toastUndone": "Azione annullata."
   },
   "ru": {
     "name": "Русский",
@@ -4675,7 +4900,14 @@ const messages = {
     "toastAppShared": "Ссылка скопирована!",
     "errBannerMsg": "Произошла ошибка. Перезагрузите страницу или сбросьте локальные данные.",
     "errReloadBtn": "Обновить",
-    "errResetBtn": "Сбросить"
+    "errResetBtn": "Сбросить",
+    "btnUndo": "Отменить",
+    "cardEditRates": "Ставки",
+    "customSplitForeign": "По чеку",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Поделить остаток",
+    "toastCartCleared": "Корзина очищена.",
+    "toastUndone": "Действие отменено."
   },
   "tr": {
     "name": "Türkçe",
@@ -4836,7 +5068,14 @@ const messages = {
     "toastAppShared": "Bağlantı kopyalandı!",
     "errBannerMsg": "Bir sorun oluştu. Yeniden yükleyin veya yerel verileri sıfırlayın.",
     "errReloadBtn": "Yeniden yükle",
-    "errResetBtn": "Verileri sıfırla"
+    "errResetBtn": "Verileri sıfırla",
+    "btnUndo": "Geri al",
+    "cardEditRates": "Oranlar",
+    "customSplitForeign": "Fiş para birimi",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Kalanı böl",
+    "toastCartCleared": "Sepet temizlendi.",
+    "toastUndone": "İşlem geri alındı."
   },
   "ar": {
     "name": "العربية",
@@ -4997,7 +5236,14 @@ const messages = {
     "toastAppShared": "تم نسخ الرابط!",
     "errBannerMsg": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط البيانات المحلية.",
     "errReloadBtn": "إعادة التحميل",
-    "errResetBtn": "إعادة الضبط"
+    "errResetBtn": "إعادة الضبط",
+    "btnUndo": "تراجع",
+    "cardEditRates": "النسب",
+    "customSplitForeign": "عملة الفاتورة",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "تقسيم الباقي",
+    "toastCartCleared": "تم تفريغ السلة.",
+    "toastUndone": "تم التراجع."
   },
   "hi": {
     "name": "हिन्दी",
@@ -5158,7 +5404,14 @@ const messages = {
     "toastAppShared": "लिंक कॉपी किया गया!",
     "errBannerMsg": "कोई त्रुटि हुई। पुनः लोड करें या स्थानीय डेटा रीसेट करें।",
     "errReloadBtn": "रीलोड करें",
-    "errResetBtn": "रीसेट करें"
+    "errResetBtn": "रीसेट करें",
+    "btnUndo": "पूर्ववत करें",
+    "cardEditRates": "दरें",
+    "customSplitForeign": "रसीद मुद्रा",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "शेष बाँटें",
+    "toastCartCleared": "टोकरी खाली कर दी गई।",
+    "toastUndone": "क्रिया पूर्ववत की गई।"
   },
   "bn": {
     "name": "বাংলা",
@@ -5319,7 +5572,14 @@ const messages = {
     "toastAppShared": "লিঙ্ক কপি হয়েছে!",
     "errBannerMsg": "একটি সমস্যা হয়েছে। রিলোড করুন বা স্থানীয় ডেটা রিসেট করুন।",
     "errReloadBtn": "রিলোড",
-    "errResetBtn": "রিসেট"
+    "errResetBtn": "রিসেট",
+    "btnUndo": "আগের অবস্থায় ফেরান",
+    "cardEditRates": "হার",
+    "customSplitForeign": "রসিদের মুদ্রা",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "বাকিটা ভাগ করুন",
+    "toastCartCleared": "ঝুড়ি খালি করা হয়েছে।",
+    "toastUndone": "কাজটি বাতিল করা হয়েছে।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5480,7 +5740,14 @@ const messages = {
     "toastAppShared": "Tautan disalin!",
     "errBannerMsg": "Terjadi kesalahan. Muat ulang atau reset data lokal untuk memulihkan.",
     "errReloadBtn": "Muat ulang",
-    "errResetBtn": "Reset data"
+    "errResetBtn": "Reset data",
+    "btnUndo": "Urungkan",
+    "cardEditRates": "Tarif",
+    "customSplitForeign": "Struk",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Bagi sisa",
+    "toastCartCleared": "Keranjang dikosongkan.",
+    "toastUndone": "Tindakan dibatalkan."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5641,7 +5908,14 @@ const messages = {
     "toastAppShared": "Đã sao chép liên kết!",
     "errBannerMsg": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại dữ liệu cục bộ để khôi phục.",
     "errReloadBtn": "Tải lại",
-    "errResetBtn": "Đặt lại dữ liệu"
+    "errResetBtn": "Đặt lại dữ liệu",
+    "btnUndo": "Hoàn tác",
+    "cardEditRates": "Mức phí",
+    "customSplitForeign": "Tiền hóa đơn",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Chia phần dư",
+    "toastCartCleared": "Đã xóa giỏ hàng.",
+    "toastUndone": "Đã hoàn tác."
   },
   "th": {
     "name": "ไทย",
@@ -5802,7 +6076,14 @@ const messages = {
     "toastAppShared": "คัดลอกลิงก์แล้ว!",
     "errBannerMsg": "เกิดข้อผิดพลาด โหลดหน้าใหม่หรือรีเซ็ตข้อมูลในเครื่องเพื่อกู้คืน",
     "errReloadBtn": "โหลดใหม่",
-    "errResetBtn": "รีเซ็ตข้อมูล"
+    "errResetBtn": "รีเซ็ตข้อมูล",
+    "btnUndo": "เลิกทำ",
+    "cardEditRates": "อัตรา",
+    "customSplitForeign": "ตามใบเสร็จ",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "หารส่วนที่เหลือ",
+    "toastCartCleared": "ล้างตะกร้าแล้ว",
+    "toastUndone": "เลิกทำแล้ว"
   }
 };
 
@@ -5849,11 +6130,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   };
 
   const QUICK_PRESETS = [
-    { icon: '🛍️', zh: '唐吉訶德藥妝', en: 'Don Quijote Haul' },
-    { icon: '🍜', zh: '一蘭拉麵', en: 'Ichiran Ramen' },
-    { icon: '🍣', zh: '築地壽司', en: 'Tsukiji Sushi' },
-    { icon: '🚄', zh: '新幹線車票', en: 'Shinkansen Ticket' },
-    { icon: '🎁', zh: '伴手禮', en: 'Souvenirs' }
+    { zh: '藥妝購物', en: 'Pharmacy & Tax-Free' },
+    { zh: '餐廳聚餐', en: 'Group Meal' },
+    { zh: '交通票券', en: 'Transit & Tickets' },
+    { zh: '超商零食', en: 'Convenience Store' },
+    { zh: '伴手禮', en: 'Souvenirs' }
   ];
 
   const RADAR_META = {
@@ -6062,8 +6343,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       useCard: true,
       cardFee: 1.5,
       cardReward: 3.0,
+      ratesExpanded: false,
       payer: 'mia',
       splitMode: 'equal',
+      customSplitUnit: 'foreign',
       participants: ['yu', 'mia', 'kai', 'yuki'],
       customShares: {}
     }
@@ -6231,7 +6514,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         v: SCHEMA_VERSION,
         schemaVersion: SCHEMA_VERSION,
         activeLedgerId: state.activeLedgerId,
-        ledgers: state.ledgers
+        ledgers: state.ledgers,
+        cardPrefs: {
+          useCard: !!state.form.useCard,
+          cardFee: state.form.cardFee,
+          cardReward: state.form.cardReward
+        }
       };
       localStorage.setItem(STATE_KEY, JSON.stringify(payload));
     } catch {}
@@ -6315,6 +6603,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+      if (parsed.cardPrefs && typeof parsed.cardPrefs === 'object') {
+        if (typeof parsed.cardPrefs.useCard === 'boolean') state.form.useCard = parsed.cardPrefs.useCard;
+        const fee = Number(parsed.cardPrefs.cardFee);
+        const rew = Number(parsed.cardPrefs.cardReward);
+        if (Number.isFinite(fee) && fee >= 0 && fee <= 15) state.form.cardFee = fee;
+        if (Number.isFinite(rew) && rew >= 0 && rew <= 25) state.form.cardReward = rew;
+      }
       if (Array.isArray(parsed.ledgers) && parsed.ledgers.length > 0) {
         const clean = parsed.ledgers
           .slice(0, MAX_LEDGERS)
@@ -6347,13 +6642,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function decodeSharePayload(str) {
-    const b64 = str.replaceAll('-', '+').replaceAll('_', '/');
-    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
-    const bin = atob(b64 + pad);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const json = new TextDecoder().decode(bytes);
-    return JSON.parse(json);
+    try {
+      const b64 = str.replaceAll('-', '+').replaceAll('_', '/');
+      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+      const bin = atob(b64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const json = new TextDecoder().decode(bytes);
+      return JSON.parse(json);
+    } catch {
+      return null;
+    }
   }
 
   function tryLoadFromHash() {
@@ -6392,6 +6691,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         };
         if (applyLoadedPayload(expanded)) {
           state.readOnly = true;
+          state.activeMobileTab = 'settle';
           return true;
         }
       }
@@ -6563,12 +6863,60 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     return sym + formatted;
   }
 
-  function showToast(msg) {
+  function showToast(msg, undoAction) {
     const toast = el('toast');
-    toast.textContent = msg;
-    toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    toast.replaceChildren();
+    toast.classList.toggle('has-undo', typeof undoAction === 'function');
+    toast.append(makeEl('span', '', msg));
+    if (typeof undoAction === 'function') {
+      const btn = makeEl('button', 'toast-undo-btn', t('btnUndo'));
+      btn.type = 'button';
+      btn.onclick = () => {
+        clearTimeout(toastTimer);
+        hideToast();
+        undoAction();
+        showToast(t('toastUndone'));
+      };
+      toast.append(btn);
+    }
+    try {
+      if (typeof toast.showPopover === 'function' && !toast.matches(':popover-open')) {
+        toast.showPopover();
+      }
+    } catch {}
+    toast.classList.add('show');
+    toastTimer = setTimeout(hideToast, typeof undoAction === 'function' ? 4000 : 1800);
+  }
+
+  function hideToast() {
+    const toast = el('toast');
+    toast.classList.remove('show', 'has-undo');
+    try {
+      if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+        toast.hidePopover();
+      }
+    } catch {}
+  }
+
+  function taxModeLabel(currency, taxMode) {
+    const meta = CURRENCY_META[currency] || CURRENCY_META.JPY;
+    if (taxMode === 'taxfree10') {
+      const pct = Math.round(meta.taxFreeRate * 100);
+      return t('taxFree10').replace(/\d+%/, pct + '%');
+    }
+    if (taxMode === 'food8') {
+      const pct = Math.round(meta.foodRate * 100);
+      return t('taxFood8').replace(/\d+%/, pct + '%');
+    }
+    return t('taxNone');
+  }
+
+  function updateTaxButtonLabels() {
+    const cur = state.form.currency;
+    document.querySelectorAll('#taxSegmented .seg-btn').forEach(btn => {
+      btn.textContent = taxModeLabel(cur, btn.dataset.tax);
+    });
   }
 
   function fallbackCopy(text) {
@@ -6671,6 +7019,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     });
 
     el('readonlyBanner').classList.toggle('show', state.readOnly);
+    el('manageTripBtn').hidden = state.readOnly;
+    el('submitExpenseBtn').disabled = state.readOnly;
+    updateTaxButtonLabels();
   }
 
   function renderQuickChips() {
@@ -6678,7 +7029,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     wrap.replaceChildren();
     QUICK_PRESETS.forEach(p => {
       const label = isZh() ? p.zh : p.en;
-      const btn = makeEl('button', 'chip-btn', p.icon + ' ' + label);
+      const btn = makeEl('button', 'chip-btn', label);
       btn.type = 'button';
       btn.onclick = () => {
         el('expName').value = label;
@@ -6744,23 +7095,102 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     };
   }
 
+  function customSplitTarget() {
+    const draft = getLiveFormExpense();
+    if (state.form.customSplitUnit === 'foreign') {
+      return { amount: draft.amount, isForeign: true, currency: draft.currency };
+    }
+    const metrics = calcExpenseMetrics(draft);
+    return { amount: metrics.netTwd, isForeign: false, currency: 'TWD' };
+  }
+
+  function fmtCustomAmt(val, target) {
+    return target.isForeign ? fmtForeign(target.currency, val) : fmtTwd(val);
+  }
+
   function renderCustomSplitInputs() {
     const list = el('customSplitList');
     const show = state.form.splitMode === 'custom';
     list.classList.toggle('show', show);
     if (!show) return;
 
-    const metrics = calcExpenseMetrics(getLiveFormExpense());
-    if (Object.keys(state.form.customShares).length === 0) {
-      const base = Math.floor(metrics.netTwd / state.members.length);
-      let rem = metrics.netTwd - base * state.members.length;
-      state.members.forEach(m => {
-        state.form.customShares[m.id] = base + (rem > 0 ? 1 : 0);
-        if (rem > 0) rem--;
-      });
+    const target = customSplitTarget();
+    const curSym = CURRENCY_META[state.form.currency]?.symbol || '';
+    const isDec = target.isForeign && (state.form.currency === 'EUR' || state.form.currency === 'USD');
+
+    if (Object.keys(state.form.customShares).length === 0 && target.amount > 0) {
+      if (isDec) {
+        const base = Math.floor((target.amount * 100) / state.members.length) / 100;
+        let rem = Math.round((target.amount - base * state.members.length) * 100);
+        state.members.forEach(m => {
+          const add = rem > 0 ? 0.01 : 0;
+          state.form.customShares[m.id] = Math.round((base + add) * 100) / 100;
+          if (rem > 0) rem--;
+        });
+      } else {
+        const totalInt = Math.round(target.amount);
+        const base = Math.floor(totalInt / state.members.length);
+        let rem = totalInt - base * state.members.length;
+        state.members.forEach(m => {
+          state.form.customShares[m.id] = base + (rem > 0 ? 1 : 0);
+          if (rem > 0) rem--;
+        });
+      }
     }
 
     list.replaceChildren();
+
+    const toolbar = makeEl('div', 'custom-split-toolbar');
+    const unitGroup = makeEl('div', 'custom-unit-group');
+    const btnForeign = makeEl('button', 'custom-unit-btn' + (state.form.customSplitUnit === 'foreign' ? ' active' : ''), t('customSplitForeign') + ' (' + state.form.currency + ' ' + curSym + ')');
+    btnForeign.type = 'button';
+    btnForeign.onclick = () => {
+      if (state.form.customSplitUnit === 'foreign') return;
+      state.form.customSplitUnit = 'foreign';
+      state.form.customShares = {};
+      renderCustomSplitInputs();
+    };
+    const btnTwd = makeEl('button', 'custom-unit-btn' + (state.form.customSplitUnit === 'twd' ? ' active' : ''), t('customSplitTwd'));
+    btnTwd.type = 'button';
+    btnTwd.onclick = () => {
+      if (state.form.customSplitUnit === 'twd') return;
+      state.form.customSplitUnit = 'twd';
+      state.form.customShares = {};
+      renderCustomSplitInputs();
+    };
+    unitGroup.append(btnForeign, btnTwd);
+
+    const fillBtn = makeEl('button', 'custom-fill-btn', t('customSplitFill'));
+    fillBtn.type = 'button';
+    fillBtn.onclick = () => {
+      const curTarget = customSplitTarget();
+      const sumNow = state.members.reduce((s, m) => s + (Number(state.form.customShares[m.id]) || 0), 0);
+      const remaining = curTarget.amount - sumNow;
+      if (remaining <= 0) return;
+      const zeroMembers = state.members.filter(m => !(Number(state.form.customShares[m.id]) > 0));
+      const targets = zeroMembers.length > 0 ? zeroMembers : state.members;
+      if (isDec) {
+        const each = Math.floor((remaining * 100) / targets.length) / 100;
+        let rem = Math.round((remaining - each * targets.length) * 100);
+        targets.forEach(m => {
+          const add = each + (rem > 0 ? 0.01 : 0);
+          state.form.customShares[m.id] = Math.round(((Number(state.form.customShares[m.id]) || 0) + add) * 100) / 100;
+          if (rem > 0) rem--;
+        });
+      } else {
+        const remInt = Math.round(remaining);
+        const each = Math.floor(remInt / targets.length);
+        let rem = remInt - each * targets.length;
+        targets.forEach(m => {
+          state.form.customShares[m.id] = (Number(state.form.customShares[m.id]) || 0) + each + (rem > 0 ? 1 : 0);
+          if (rem > 0) rem--;
+        });
+      }
+      renderCustomSplitInputs();
+    };
+    toolbar.append(unitGroup, fillBtn);
+    list.append(toolbar);
+
     state.members.forEach(m => {
       const row = makeEl('div', 'custom-split-row');
       const left = makeEl('span');
@@ -6772,11 +7202,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       inp.type = 'number';
       inp.inputMode = 'decimal';
       inp.min = '0';
+      inp.step = isDec ? '0.01' : 'any';
       inp.value = String(state.form.customShares[m.id] ?? 0);
-      inp.setAttribute('aria-label', memberName(m.id) + ' TWD');
+      inp.setAttribute('aria-label', memberName(m.id) + ' ' + target.currency);
       inp.oninput = () => {
         state.form.customShares[m.id] = Math.max(0, Number(inp.value) || 0);
-        updateCustomDiff(metrics.netTwd);
+        updateCustomDiff();
       };
       row.append(left, inp);
       list.append(row);
@@ -6784,23 +7215,28 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const diff = makeEl('div', 'custom-diff num');
     diff.id = 'customDiffText';
     list.append(diff);
-    updateCustomDiff(metrics.netTwd);
+    updateCustomDiff();
   }
 
-  function updateCustomDiff(targetTwd) {
+  function updateCustomDiff() {
     const diffEl = el('customDiffText');
     if (!diffEl) return;
+    const target = customSplitTarget();
     const sum = state.members.reduce((s, m) => s + (Number(state.form.customShares[m.id]) || 0), 0);
-    const diff = targetTwd - sum;
-    if (Math.abs(diff) <= 1) {
-      diffEl.style.color = 'var(--emerald)';
+    const diff = target.amount - sum;
+    const tol = target.isForeign ? Math.max(0.02, target.amount * 0.002) : 1;
+    if (target.amount <= 0) {
+      diffEl.style.color = 'var(--text-muted)';
+      diffEl.textContent = isZh() ? '請先輸入消費金額' : 'Enter amount above';
+    } else if (Math.abs(diff) <= tol) {
+      diffEl.style.color = 'var(--emerald-ink)';
       diffEl.textContent = isZh() ? '✓ 金額已分配完畢' : '✓ Fully allocated';
     } else if (diff > 0) {
-      diffEl.style.color = 'var(--amber)';
-      diffEl.textContent = isZh() ? '尚餘 ' + fmtTwd(diff) + ' 未分配' : fmtTwd(diff) + ' remaining';
+      diffEl.style.color = 'var(--amber-solid)';
+      diffEl.textContent = isZh() ? '尚餘 ' + fmtCustomAmt(diff, target) + ' 未分配' : fmtCustomAmt(diff, target) + ' remaining';
     } else {
-      diffEl.style.color = 'var(--rose)';
-      diffEl.textContent = isZh() ? '超出 ' + fmtTwd(-diff) : 'Exceeded by ' + fmtTwd(-diff);
+      diffEl.style.color = 'var(--rose-ink)';
+      diffEl.textContent = isZh() ? '超出 ' + fmtCustomAmt(-diff, target) : 'Exceeded by ' + fmtCustomAmt(-diff, target);
     }
   }
 
@@ -6845,7 +7281,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       ? '手續費 ' + draft.cardFee + '% vs 回饋 ' + draft.cardReward + '% → ' + (Number(netPct) >= 0 ? '淨賺 ' + netPct + '%' : '淨扣 ' + Math.abs(Number(netPct)) + '%')
       : 'Fee ' + draft.cardFee + '% vs Reward ' + draft.cardReward + '% → Net ' + (Number(netPct) >= 0 ? '+' + netPct + '%' : netPct + '%');
 
-    if (state.form.splitMode === 'custom') updateCustomDiff(m.netTwd);
+    if (state.form.splitMode === 'custom') updateCustomDiff();
   }
 
   function renderRadar() {
@@ -7046,15 +7482,16 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       const m = calcExpenseMetrics(exp);
       const item = makeEl('div', 'expense-item');
       const left = makeEl('div', 'exp-left');
-      left.append(makeEl('div', 'exp-icon', exp.icon || '🧾'));
+      const curSym = CURRENCY_META[exp.currency]?.symbol || exp.currency;
+      left.append(makeEl('div', 'exp-icon num', curSym));
       const info = makeEl('div', 'exp-info');
       const title = isZh() ? (exp.nameZh || exp.nameEn) : (exp.nameEn || exp.nameZh);
       info.append(makeEl('div', 'exp-title', title));
       const meta = makeEl('div', 'exp-meta');
       meta.append(makeEl('span', '', memberName(exp.payer) + ' ' + t('paidLabel')));
-      if (exp.taxMode === 'taxfree10') meta.append(makeEl('span', 'tag tag-emerald', t('taxFree10')));
-      else if (exp.taxMode === 'food8') meta.append(makeEl('span', 'tag tag-emerald', t('taxFood8')));
-      if (exp.useCard) meta.append(makeEl('span', 'tag tag-blue num', '💳 ' + exp.cardReward + '%'));
+      if (exp.taxMode === 'taxfree10') meta.append(makeEl('span', 'tag tag-emerald', taxModeLabel(exp.currency, 'taxfree10')));
+      else if (exp.taxMode === 'food8') meta.append(makeEl('span', 'tag tag-emerald', taxModeLabel(exp.currency, 'food8')));
+      if (exp.useCard) meta.append(makeEl('span', 'tag tag-blue num', 'CARD ' + exp.cardReward + '%'));
       else meta.append(makeEl('span', 'tag tag-gray', t('cashTag')));
       const splitLabel = exp.splitMode === 'custom'
         ? t('splitCustom')
@@ -7077,10 +7514,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         delBtn.type = 'button';
         delBtn.onclick = () => {
           if (state.editingExpenseId === exp.id) cancelEdit();
+          const idx = state.expenses.findIndex(x => x.id === exp.id);
+          const removed = exp;
           state.expenses = state.expenses.filter(x => x.id !== exp.id);
           saveState();
           renderSettlementAndLedger();
-          showToast(t('toastDeleted'));
+          showToast(t('toastDeleted'), () => {
+            const insertAt = Math.min(Math.max(0, idx), state.expenses.length);
+            state.expenses.splice(insertAt, 0, removed);
+            saveState();
+            renderSettlementAndLedger();
+          });
         };
         actions.append(editBtn, delBtn);
         right.append(actions);
@@ -7105,6 +7549,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     el('cardRewardInput').value = String(exp.cardReward);
     state.form.payer = exp.payer;
     state.form.splitMode = exp.splitMode;
+    state.form.customSplitUnit = 'twd';
     state.form.participants = exp.participants.slice();
     state.form.customShares = exp.customShares ? { ...exp.customShares } : {};
     syncTaxAndCardControls();
@@ -7121,6 +7566,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   function cancelEdit() {
     state.editingExpenseId = null;
     el('expName').value = '';
+    el('expAmount').value = '';
     state.form.customShares = {};
     translateStatic();
   }
@@ -7132,7 +7578,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       b.classList.toggle('tax-active', match && state.form.taxMode !== 'none');
     });
     el('cardToggleBox').classList.toggle('active', state.form.useCard);
-    el('cardToggleHead').setAttribute('aria-expanded', String(state.form.useCard));
+    el('cardToggleHead').setAttribute('aria-pressed', String(state.form.useCard));
+    el('cardFeeInput').value = String(state.form.cardFee);
+    el('cardRewardInput').value = String(state.form.cardReward);
+    const ratesRow = el('cardRatesRow');
+    const ratesBtn = el('cardRatesToggleBtn');
+    if (ratesRow) ratesRow.hidden = !state.form.ratesExpanded;
+    if (ratesBtn) ratesBtn.setAttribute('aria-expanded', String(!!state.form.ratesExpanded));
   }
 
   function syncTabs() {
@@ -7185,6 +7637,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       }
       lines.push('━━━━━━━━━━━━━━');
       lines.push('由 TripTax 免註冊旅遊分帳產生');
+      lines.push(CANONICAL_URL);
     } else {
       lines.push('[' + currentTripTitle() + '] TripTax Settlement');
       lines.push('━━━━━━━━━━━━━━');
@@ -7201,6 +7654,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       }
       lines.push('━━━━━━━━━━━━━━');
       lines.push('Generated with TripTax');
+      lines.push(CANONICAL_URL);
     }
     return lines.join('\n');
   }
@@ -7443,10 +7897,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     el('exportCsvBtn').onclick = exportCsv;
 
     el('resetDemoBtn').onclick = () => {
+      if (state.readOnly) {
+        showToast(t('toastReadonly'));
+        return;
+      }
+      el('tripModal').classList.remove('show');
       openConfirm(t('confirmResetTitle'), t('confirmResetBody'), () => {
-        if (state.readOnly) loadLocalState();
         const keepId = state.activeLedgerId || state.ledgers[0]?.id || 'ledger_default';
-        state.readOnly = false;
         const fresh = makeDemoLedger(keepId);
         const idx = state.ledgers.findIndex(l => l.id === keepId);
         if (idx >= 0) state.ledgers[idx] = fresh;
@@ -7454,9 +7911,6 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         state.activeLedgerId = fresh.id;
         loadLedgerIntoState(fresh);
         state.form.payer = 'mia';
-        if (location.protocol !== 'file:' && location.hash.startsWith('#share=')) {
-          history.replaceState(history.state, '', location.href.split('#')[0]);
-        }
         saveState();
         renderAll();
         showToast(t('toastReset'));
@@ -7484,8 +7938,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     el('expCurrency').onchange = e => {
       state.form.currency = CURRENCY_META[e.target.value] ? e.target.value : 'JPY';
+      state.form.customShares = {};
       renderHeader();
       renderReceiptPreview();
+      if (state.form.splitMode === 'custom') renderCustomSplitInputs();
     };
 
     el('expAmount').oninput = () => {
@@ -7493,6 +7949,15 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       renderReceiptPreview();
       if (state.form.splitMode === 'custom') renderCustomSplitInputs();
     };
+
+    ['expName', 'expAmount'].forEach(id => {
+      el(id).onkeydown = e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          el('submitExpenseBtn').click();
+        }
+      };
+    });
 
     document.querySelectorAll('#taxSegmented .seg-btn').forEach(btn => {
       btn.onclick = () => {
@@ -7508,14 +7973,21 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       state.form.useCard = !state.form.useCard;
       syncTaxAndCardControls();
       state.form.customShares = {};
+      saveState();
       renderReceiptPreview();
       if (state.form.splitMode === 'custom') renderCustomSplitInputs();
+    };
+
+    el('cardRatesToggleBtn').onclick = () => {
+      state.form.ratesExpanded = !state.form.ratesExpanded;
+      syncTaxAndCardControls();
     };
 
     ['cardFeeInput', 'cardRewardInput'].forEach(id => {
       el(id).oninput = () => {
         state.form.cardFee = Math.min(15, Math.max(0, parseFloat(el('cardFeeInput').value) || 0));
         state.form.cardReward = Math.min(25, Math.max(0, parseFloat(el('cardRewardInput').value) || 0));
+        saveState();
         renderReceiptPreview();
       };
     });
@@ -7528,6 +8000,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     el('splitCustomBtn').onclick = () => {
       state.form.splitMode = 'custom';
+      state.form.customSplitUnit = 'foreign';
       state.form.customShares = {};
       renderMemberSelectors();
       renderReceiptPreview();
@@ -7558,17 +8031,39 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       let customCopy = null;
       if (state.form.splitMode === 'custom') {
         const sum = state.members.reduce((s, m) => s + (Number(state.form.customShares[m.id]) || 0), 0);
-        if (Math.abs(sum - metrics.netTwd) > 2) {
-          showToast(t('toastErrCustom'));
-          return;
+        if (state.form.customSplitUnit === 'foreign') {
+          const tol = Math.max(1, draft.amount * 0.005);
+          if (sum <= 0 || Math.abs(sum - draft.amount) > tol) {
+            showToast(t('toastErrCustom'));
+            return;
+          }
+          customCopy = {};
+          let allocated = 0;
+          let maxId = state.members[0].id;
+          let maxRaw = -1;
+          state.members.forEach(m => {
+            const raw = Number(state.form.customShares[m.id]) || 0;
+            const twd = Math.round((raw / sum) * metrics.netTwd);
+            customCopy[m.id] = twd;
+            allocated += twd;
+            if (raw > maxRaw) { maxRaw = raw; maxId = m.id; }
+          });
+          if (allocated !== metrics.netTwd) {
+            customCopy[maxId] = Math.max(0, (customCopy[maxId] || 0) + (metrics.netTwd - allocated));
+          }
+        } else {
+          if (Math.abs(sum - metrics.netTwd) > 2) {
+            showToast(t('toastErrCustom'));
+            return;
+          }
+          customCopy = { ...state.form.customShares };
         }
-        customCopy = { ...state.form.customShares };
       }
 
       const rawName = el('expName').value.trim();
       const fallbackName = isZh() ? '旅遊消費' : 'Trip Expense';
       const name = rawName || fallbackName;
-      const icon = draft.taxMode !== 'none' ? '🛍️' : (draft.currency === 'JPY' ? '🗾' : '✈️');
+      const icon = CURRENCY_META[draft.currency]?.symbol || '$';
 
       const record = {
         id: state.editingExpenseId || ('e' + Date.now() + Math.random().toString(36).slice(2, 5)),
@@ -7598,15 +8093,20 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       }
 
       el('expName').value = '';
+      el('expAmount').value = '';
       state.form.customShares = {};
       saveState();
       translateStatic();
+      renderHeader();
       renderSettlementAndLedger();
       renderReceiptPreview();
+      if (state.form.splitMode === 'custom') renderCustomSplitInputs();
 
       if (window.innerWidth < 940) {
         state.activeMobileTab = 'settle';
         syncTabs();
+      } else {
+        el('expName').focus();
       }
     };
 
@@ -7657,9 +8157,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     };
 
     el('radarClearBtn').onclick = () => {
-      state.radarCarts[state.radarCountry] = [];
+      const country = state.radarCountry;
+      const prev = activeRadarCart().slice();
+      if (prev.length === 0) return;
+      state.radarCarts[country] = [];
       saveState();
       renderRadar();
+      showToast(t('toastCartCleared'), () => {
+        state.radarCarts[country] = prev;
+        saveState();
+        renderRadar();
+      });
     };
 
     el('radarSendToAddBtn').onclick = () => {
@@ -7783,24 +8291,6 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       saveState();
       renderAll();
       showToast(t('toastTripSaved'));
-    };
-    el('newBlankTripBtn').onclick = () => {
-      el('tripModal').classList.remove('show');
-      openConfirm(t('confirmBlankTitle'), t('confirmBlankBody'), () => {
-        const cleaned = sanitizeMembers(draftMembers);
-        if (cleaned) state.members = cleaned;
-        const customTitle = el('tripTitleInput').value.trim().slice(0, 50);
-        state.tripTitle = customTitle || '';
-        state.editingExpenseId = null;
-        state.expenses = [];
-        state.doneTransfers = {};
-        state.form.payer = state.members[0].id;
-        state.form.participants = state.members.map(m => m.id);
-        state.form.customShares = {};
-        saveState();
-        renderAll();
-        showToast(t('toastBlank'));
-      });
     };
 
     el('deleteTripBtn').onclick = () => {

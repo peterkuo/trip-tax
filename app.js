@@ -22,11 +22,11 @@
   };
 
   const QUICK_PRESETS = [
-    { icon: '🛍️', zh: '唐吉訶德藥妝', en: 'Don Quijote Haul' },
-    { icon: '🍜', zh: '一蘭拉麵', en: 'Ichiran Ramen' },
-    { icon: '🍣', zh: '築地壽司', en: 'Tsukiji Sushi' },
-    { icon: '🚄', zh: '新幹線車票', en: 'Shinkansen Ticket' },
-    { icon: '🎁', zh: '伴手禮', en: 'Souvenirs' }
+    { zh: '藥妝購物', en: 'Pharmacy & Tax-Free' },
+    { zh: '餐廳聚餐', en: 'Group Meal' },
+    { zh: '交通票券', en: 'Transit & Tickets' },
+    { zh: '超商零食', en: 'Convenience Store' },
+    { zh: '伴手禮', en: 'Souvenirs' }
   ];
 
   const RADAR_META = {
@@ -235,8 +235,10 @@
       useCard: true,
       cardFee: 1.5,
       cardReward: 3.0,
+      ratesExpanded: false,
       payer: 'mia',
       splitMode: 'equal',
+      customSplitUnit: 'foreign',
       participants: ['yu', 'mia', 'kai', 'yuki'],
       customShares: {}
     }
@@ -404,7 +406,12 @@
         v: SCHEMA_VERSION,
         schemaVersion: SCHEMA_VERSION,
         activeLedgerId: state.activeLedgerId,
-        ledgers: state.ledgers
+        ledgers: state.ledgers,
+        cardPrefs: {
+          useCard: !!state.form.useCard,
+          cardFee: state.form.cardFee,
+          cardReward: state.form.cardReward
+        }
       };
       localStorage.setItem(STATE_KEY, JSON.stringify(payload));
     } catch {}
@@ -488,6 +495,13 @@
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+      if (parsed.cardPrefs && typeof parsed.cardPrefs === 'object') {
+        if (typeof parsed.cardPrefs.useCard === 'boolean') state.form.useCard = parsed.cardPrefs.useCard;
+        const fee = Number(parsed.cardPrefs.cardFee);
+        const rew = Number(parsed.cardPrefs.cardReward);
+        if (Number.isFinite(fee) && fee >= 0 && fee <= 15) state.form.cardFee = fee;
+        if (Number.isFinite(rew) && rew >= 0 && rew <= 25) state.form.cardReward = rew;
+      }
       if (Array.isArray(parsed.ledgers) && parsed.ledgers.length > 0) {
         const clean = parsed.ledgers
           .slice(0, MAX_LEDGERS)
@@ -520,13 +534,17 @@
   }
 
   function decodeSharePayload(str) {
-    const b64 = str.replaceAll('-', '+').replaceAll('_', '/');
-    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
-    const bin = atob(b64 + pad);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const json = new TextDecoder().decode(bytes);
-    return JSON.parse(json);
+    try {
+      const b64 = str.replaceAll('-', '+').replaceAll('_', '/');
+      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+      const bin = atob(b64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const json = new TextDecoder().decode(bytes);
+      return JSON.parse(json);
+    } catch {
+      return null;
+    }
   }
 
   function tryLoadFromHash() {
@@ -565,6 +583,7 @@
         };
         if (applyLoadedPayload(expanded)) {
           state.readOnly = true;
+          state.activeMobileTab = 'settle';
           return true;
         }
       }
@@ -736,12 +755,60 @@
     return sym + formatted;
   }
 
-  function showToast(msg) {
+  function showToast(msg, undoAction) {
     const toast = el('toast');
-    toast.textContent = msg;
-    toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    toast.replaceChildren();
+    toast.classList.toggle('has-undo', typeof undoAction === 'function');
+    toast.append(makeEl('span', '', msg));
+    if (typeof undoAction === 'function') {
+      const btn = makeEl('button', 'toast-undo-btn', t('btnUndo'));
+      btn.type = 'button';
+      btn.onclick = () => {
+        clearTimeout(toastTimer);
+        hideToast();
+        undoAction();
+        showToast(t('toastUndone'));
+      };
+      toast.append(btn);
+    }
+    try {
+      if (typeof toast.showPopover === 'function' && !toast.matches(':popover-open')) {
+        toast.showPopover();
+      }
+    } catch {}
+    toast.classList.add('show');
+    toastTimer = setTimeout(hideToast, typeof undoAction === 'function' ? 4000 : 1800);
+  }
+
+  function hideToast() {
+    const toast = el('toast');
+    toast.classList.remove('show', 'has-undo');
+    try {
+      if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+        toast.hidePopover();
+      }
+    } catch {}
+  }
+
+  function taxModeLabel(currency, taxMode) {
+    const meta = CURRENCY_META[currency] || CURRENCY_META.JPY;
+    if (taxMode === 'taxfree10') {
+      const pct = Math.round(meta.taxFreeRate * 100);
+      return t('taxFree10').replace(/\d+%/, pct + '%');
+    }
+    if (taxMode === 'food8') {
+      const pct = Math.round(meta.foodRate * 100);
+      return t('taxFood8').replace(/\d+%/, pct + '%');
+    }
+    return t('taxNone');
+  }
+
+  function updateTaxButtonLabels() {
+    const cur = state.form.currency;
+    document.querySelectorAll('#taxSegmented .seg-btn').forEach(btn => {
+      btn.textContent = taxModeLabel(cur, btn.dataset.tax);
+    });
   }
 
   function fallbackCopy(text) {
@@ -844,6 +911,9 @@
     });
 
     el('readonlyBanner').classList.toggle('show', state.readOnly);
+    el('manageTripBtn').hidden = state.readOnly;
+    el('submitExpenseBtn').disabled = state.readOnly;
+    updateTaxButtonLabels();
   }
 
   function renderQuickChips() {
@@ -851,7 +921,7 @@
     wrap.replaceChildren();
     QUICK_PRESETS.forEach(p => {
       const label = isZh() ? p.zh : p.en;
-      const btn = makeEl('button', 'chip-btn', p.icon + ' ' + label);
+      const btn = makeEl('button', 'chip-btn', label);
       btn.type = 'button';
       btn.onclick = () => {
         el('expName').value = label;
@@ -917,23 +987,102 @@
     };
   }
 
+  function customSplitTarget() {
+    const draft = getLiveFormExpense();
+    if (state.form.customSplitUnit === 'foreign') {
+      return { amount: draft.amount, isForeign: true, currency: draft.currency };
+    }
+    const metrics = calcExpenseMetrics(draft);
+    return { amount: metrics.netTwd, isForeign: false, currency: 'TWD' };
+  }
+
+  function fmtCustomAmt(val, target) {
+    return target.isForeign ? fmtForeign(target.currency, val) : fmtTwd(val);
+  }
+
   function renderCustomSplitInputs() {
     const list = el('customSplitList');
     const show = state.form.splitMode === 'custom';
     list.classList.toggle('show', show);
     if (!show) return;
 
-    const metrics = calcExpenseMetrics(getLiveFormExpense());
-    if (Object.keys(state.form.customShares).length === 0) {
-      const base = Math.floor(metrics.netTwd / state.members.length);
-      let rem = metrics.netTwd - base * state.members.length;
-      state.members.forEach(m => {
-        state.form.customShares[m.id] = base + (rem > 0 ? 1 : 0);
-        if (rem > 0) rem--;
-      });
+    const target = customSplitTarget();
+    const curSym = CURRENCY_META[state.form.currency]?.symbol || '';
+    const isDec = target.isForeign && (state.form.currency === 'EUR' || state.form.currency === 'USD');
+
+    if (Object.keys(state.form.customShares).length === 0 && target.amount > 0) {
+      if (isDec) {
+        const base = Math.floor((target.amount * 100) / state.members.length) / 100;
+        let rem = Math.round((target.amount - base * state.members.length) * 100);
+        state.members.forEach(m => {
+          const add = rem > 0 ? 0.01 : 0;
+          state.form.customShares[m.id] = Math.round((base + add) * 100) / 100;
+          if (rem > 0) rem--;
+        });
+      } else {
+        const totalInt = Math.round(target.amount);
+        const base = Math.floor(totalInt / state.members.length);
+        let rem = totalInt - base * state.members.length;
+        state.members.forEach(m => {
+          state.form.customShares[m.id] = base + (rem > 0 ? 1 : 0);
+          if (rem > 0) rem--;
+        });
+      }
     }
 
     list.replaceChildren();
+
+    const toolbar = makeEl('div', 'custom-split-toolbar');
+    const unitGroup = makeEl('div', 'custom-unit-group');
+    const btnForeign = makeEl('button', 'custom-unit-btn' + (state.form.customSplitUnit === 'foreign' ? ' active' : ''), t('customSplitForeign') + ' (' + state.form.currency + ' ' + curSym + ')');
+    btnForeign.type = 'button';
+    btnForeign.onclick = () => {
+      if (state.form.customSplitUnit === 'foreign') return;
+      state.form.customSplitUnit = 'foreign';
+      state.form.customShares = {};
+      renderCustomSplitInputs();
+    };
+    const btnTwd = makeEl('button', 'custom-unit-btn' + (state.form.customSplitUnit === 'twd' ? ' active' : ''), t('customSplitTwd'));
+    btnTwd.type = 'button';
+    btnTwd.onclick = () => {
+      if (state.form.customSplitUnit === 'twd') return;
+      state.form.customSplitUnit = 'twd';
+      state.form.customShares = {};
+      renderCustomSplitInputs();
+    };
+    unitGroup.append(btnForeign, btnTwd);
+
+    const fillBtn = makeEl('button', 'custom-fill-btn', t('customSplitFill'));
+    fillBtn.type = 'button';
+    fillBtn.onclick = () => {
+      const curTarget = customSplitTarget();
+      const sumNow = state.members.reduce((s, m) => s + (Number(state.form.customShares[m.id]) || 0), 0);
+      const remaining = curTarget.amount - sumNow;
+      if (remaining <= 0) return;
+      const zeroMembers = state.members.filter(m => !(Number(state.form.customShares[m.id]) > 0));
+      const targets = zeroMembers.length > 0 ? zeroMembers : state.members;
+      if (isDec) {
+        const each = Math.floor((remaining * 100) / targets.length) / 100;
+        let rem = Math.round((remaining - each * targets.length) * 100);
+        targets.forEach(m => {
+          const add = each + (rem > 0 ? 0.01 : 0);
+          state.form.customShares[m.id] = Math.round(((Number(state.form.customShares[m.id]) || 0) + add) * 100) / 100;
+          if (rem > 0) rem--;
+        });
+      } else {
+        const remInt = Math.round(remaining);
+        const each = Math.floor(remInt / targets.length);
+        let rem = remInt - each * targets.length;
+        targets.forEach(m => {
+          state.form.customShares[m.id] = (Number(state.form.customShares[m.id]) || 0) + each + (rem > 0 ? 1 : 0);
+          if (rem > 0) rem--;
+        });
+      }
+      renderCustomSplitInputs();
+    };
+    toolbar.append(unitGroup, fillBtn);
+    list.append(toolbar);
+
     state.members.forEach(m => {
       const row = makeEl('div', 'custom-split-row');
       const left = makeEl('span');
@@ -945,11 +1094,12 @@
       inp.type = 'number';
       inp.inputMode = 'decimal';
       inp.min = '0';
+      inp.step = isDec ? '0.01' : 'any';
       inp.value = String(state.form.customShares[m.id] ?? 0);
-      inp.setAttribute('aria-label', memberName(m.id) + ' TWD');
+      inp.setAttribute('aria-label', memberName(m.id) + ' ' + target.currency);
       inp.oninput = () => {
         state.form.customShares[m.id] = Math.max(0, Number(inp.value) || 0);
-        updateCustomDiff(metrics.netTwd);
+        updateCustomDiff();
       };
       row.append(left, inp);
       list.append(row);
@@ -957,23 +1107,28 @@
     const diff = makeEl('div', 'custom-diff num');
     diff.id = 'customDiffText';
     list.append(diff);
-    updateCustomDiff(metrics.netTwd);
+    updateCustomDiff();
   }
 
-  function updateCustomDiff(targetTwd) {
+  function updateCustomDiff() {
     const diffEl = el('customDiffText');
     if (!diffEl) return;
+    const target = customSplitTarget();
     const sum = state.members.reduce((s, m) => s + (Number(state.form.customShares[m.id]) || 0), 0);
-    const diff = targetTwd - sum;
-    if (Math.abs(diff) <= 1) {
-      diffEl.style.color = 'var(--emerald)';
+    const diff = target.amount - sum;
+    const tol = target.isForeign ? Math.max(0.02, target.amount * 0.002) : 1;
+    if (target.amount <= 0) {
+      diffEl.style.color = 'var(--text-muted)';
+      diffEl.textContent = isZh() ? '請先輸入消費金額' : 'Enter amount above';
+    } else if (Math.abs(diff) <= tol) {
+      diffEl.style.color = 'var(--emerald-ink)';
       diffEl.textContent = isZh() ? '✓ 金額已分配完畢' : '✓ Fully allocated';
     } else if (diff > 0) {
-      diffEl.style.color = 'var(--amber)';
-      diffEl.textContent = isZh() ? '尚餘 ' + fmtTwd(diff) + ' 未分配' : fmtTwd(diff) + ' remaining';
+      diffEl.style.color = 'var(--amber-solid)';
+      diffEl.textContent = isZh() ? '尚餘 ' + fmtCustomAmt(diff, target) + ' 未分配' : fmtCustomAmt(diff, target) + ' remaining';
     } else {
-      diffEl.style.color = 'var(--rose)';
-      diffEl.textContent = isZh() ? '超出 ' + fmtTwd(-diff) : 'Exceeded by ' + fmtTwd(-diff);
+      diffEl.style.color = 'var(--rose-ink)';
+      diffEl.textContent = isZh() ? '超出 ' + fmtCustomAmt(-diff, target) : 'Exceeded by ' + fmtCustomAmt(-diff, target);
     }
   }
 
@@ -1018,7 +1173,7 @@
       ? '手續費 ' + draft.cardFee + '% vs 回饋 ' + draft.cardReward + '% → ' + (Number(netPct) >= 0 ? '淨賺 ' + netPct + '%' : '淨扣 ' + Math.abs(Number(netPct)) + '%')
       : 'Fee ' + draft.cardFee + '% vs Reward ' + draft.cardReward + '% → Net ' + (Number(netPct) >= 0 ? '+' + netPct + '%' : netPct + '%');
 
-    if (state.form.splitMode === 'custom') updateCustomDiff(m.netTwd);
+    if (state.form.splitMode === 'custom') updateCustomDiff();
   }
 
   function renderRadar() {
@@ -1219,15 +1374,16 @@
       const m = calcExpenseMetrics(exp);
       const item = makeEl('div', 'expense-item');
       const left = makeEl('div', 'exp-left');
-      left.append(makeEl('div', 'exp-icon', exp.icon || '🧾'));
+      const curSym = CURRENCY_META[exp.currency]?.symbol || exp.currency;
+      left.append(makeEl('div', 'exp-icon num', curSym));
       const info = makeEl('div', 'exp-info');
       const title = isZh() ? (exp.nameZh || exp.nameEn) : (exp.nameEn || exp.nameZh);
       info.append(makeEl('div', 'exp-title', title));
       const meta = makeEl('div', 'exp-meta');
       meta.append(makeEl('span', '', memberName(exp.payer) + ' ' + t('paidLabel')));
-      if (exp.taxMode === 'taxfree10') meta.append(makeEl('span', 'tag tag-emerald', t('taxFree10')));
-      else if (exp.taxMode === 'food8') meta.append(makeEl('span', 'tag tag-emerald', t('taxFood8')));
-      if (exp.useCard) meta.append(makeEl('span', 'tag tag-blue num', '💳 ' + exp.cardReward + '%'));
+      if (exp.taxMode === 'taxfree10') meta.append(makeEl('span', 'tag tag-emerald', taxModeLabel(exp.currency, 'taxfree10')));
+      else if (exp.taxMode === 'food8') meta.append(makeEl('span', 'tag tag-emerald', taxModeLabel(exp.currency, 'food8')));
+      if (exp.useCard) meta.append(makeEl('span', 'tag tag-blue num', 'CARD ' + exp.cardReward + '%'));
       else meta.append(makeEl('span', 'tag tag-gray', t('cashTag')));
       const splitLabel = exp.splitMode === 'custom'
         ? t('splitCustom')
@@ -1250,10 +1406,17 @@
         delBtn.type = 'button';
         delBtn.onclick = () => {
           if (state.editingExpenseId === exp.id) cancelEdit();
+          const idx = state.expenses.findIndex(x => x.id === exp.id);
+          const removed = exp;
           state.expenses = state.expenses.filter(x => x.id !== exp.id);
           saveState();
           renderSettlementAndLedger();
-          showToast(t('toastDeleted'));
+          showToast(t('toastDeleted'), () => {
+            const insertAt = Math.min(Math.max(0, idx), state.expenses.length);
+            state.expenses.splice(insertAt, 0, removed);
+            saveState();
+            renderSettlementAndLedger();
+          });
         };
         actions.append(editBtn, delBtn);
         right.append(actions);
@@ -1278,6 +1441,7 @@
     el('cardRewardInput').value = String(exp.cardReward);
     state.form.payer = exp.payer;
     state.form.splitMode = exp.splitMode;
+    state.form.customSplitUnit = 'twd';
     state.form.participants = exp.participants.slice();
     state.form.customShares = exp.customShares ? { ...exp.customShares } : {};
     syncTaxAndCardControls();
@@ -1294,6 +1458,7 @@
   function cancelEdit() {
     state.editingExpenseId = null;
     el('expName').value = '';
+    el('expAmount').value = '';
     state.form.customShares = {};
     translateStatic();
   }
@@ -1305,7 +1470,13 @@
       b.classList.toggle('tax-active', match && state.form.taxMode !== 'none');
     });
     el('cardToggleBox').classList.toggle('active', state.form.useCard);
-    el('cardToggleHead').setAttribute('aria-expanded', String(state.form.useCard));
+    el('cardToggleHead').setAttribute('aria-pressed', String(state.form.useCard));
+    el('cardFeeInput').value = String(state.form.cardFee);
+    el('cardRewardInput').value = String(state.form.cardReward);
+    const ratesRow = el('cardRatesRow');
+    const ratesBtn = el('cardRatesToggleBtn');
+    if (ratesRow) ratesRow.hidden = !state.form.ratesExpanded;
+    if (ratesBtn) ratesBtn.setAttribute('aria-expanded', String(!!state.form.ratesExpanded));
   }
 
   function syncTabs() {
@@ -1358,6 +1529,7 @@
       }
       lines.push('━━━━━━━━━━━━━━');
       lines.push('由 TripTax 免註冊旅遊分帳產生');
+      lines.push(CANONICAL_URL);
     } else {
       lines.push('[' + currentTripTitle() + '] TripTax Settlement');
       lines.push('━━━━━━━━━━━━━━');
@@ -1374,6 +1546,7 @@
       }
       lines.push('━━━━━━━━━━━━━━');
       lines.push('Generated with TripTax');
+      lines.push(CANONICAL_URL);
     }
     return lines.join('\n');
   }
@@ -1616,10 +1789,13 @@
     el('exportCsvBtn').onclick = exportCsv;
 
     el('resetDemoBtn').onclick = () => {
+      if (state.readOnly) {
+        showToast(t('toastReadonly'));
+        return;
+      }
+      el('tripModal').classList.remove('show');
       openConfirm(t('confirmResetTitle'), t('confirmResetBody'), () => {
-        if (state.readOnly) loadLocalState();
         const keepId = state.activeLedgerId || state.ledgers[0]?.id || 'ledger_default';
-        state.readOnly = false;
         const fresh = makeDemoLedger(keepId);
         const idx = state.ledgers.findIndex(l => l.id === keepId);
         if (idx >= 0) state.ledgers[idx] = fresh;
@@ -1627,9 +1803,6 @@
         state.activeLedgerId = fresh.id;
         loadLedgerIntoState(fresh);
         state.form.payer = 'mia';
-        if (location.protocol !== 'file:' && location.hash.startsWith('#share=')) {
-          history.replaceState(history.state, '', location.href.split('#')[0]);
-        }
         saveState();
         renderAll();
         showToast(t('toastReset'));
@@ -1657,8 +1830,10 @@
 
     el('expCurrency').onchange = e => {
       state.form.currency = CURRENCY_META[e.target.value] ? e.target.value : 'JPY';
+      state.form.customShares = {};
       renderHeader();
       renderReceiptPreview();
+      if (state.form.splitMode === 'custom') renderCustomSplitInputs();
     };
 
     el('expAmount').oninput = () => {
@@ -1666,6 +1841,15 @@
       renderReceiptPreview();
       if (state.form.splitMode === 'custom') renderCustomSplitInputs();
     };
+
+    ['expName', 'expAmount'].forEach(id => {
+      el(id).onkeydown = e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          el('submitExpenseBtn').click();
+        }
+      };
+    });
 
     document.querySelectorAll('#taxSegmented .seg-btn').forEach(btn => {
       btn.onclick = () => {
@@ -1681,14 +1865,21 @@
       state.form.useCard = !state.form.useCard;
       syncTaxAndCardControls();
       state.form.customShares = {};
+      saveState();
       renderReceiptPreview();
       if (state.form.splitMode === 'custom') renderCustomSplitInputs();
+    };
+
+    el('cardRatesToggleBtn').onclick = () => {
+      state.form.ratesExpanded = !state.form.ratesExpanded;
+      syncTaxAndCardControls();
     };
 
     ['cardFeeInput', 'cardRewardInput'].forEach(id => {
       el(id).oninput = () => {
         state.form.cardFee = Math.min(15, Math.max(0, parseFloat(el('cardFeeInput').value) || 0));
         state.form.cardReward = Math.min(25, Math.max(0, parseFloat(el('cardRewardInput').value) || 0));
+        saveState();
         renderReceiptPreview();
       };
     });
@@ -1701,6 +1892,7 @@
 
     el('splitCustomBtn').onclick = () => {
       state.form.splitMode = 'custom';
+      state.form.customSplitUnit = 'foreign';
       state.form.customShares = {};
       renderMemberSelectors();
       renderReceiptPreview();
@@ -1731,17 +1923,39 @@
       let customCopy = null;
       if (state.form.splitMode === 'custom') {
         const sum = state.members.reduce((s, m) => s + (Number(state.form.customShares[m.id]) || 0), 0);
-        if (Math.abs(sum - metrics.netTwd) > 2) {
-          showToast(t('toastErrCustom'));
-          return;
+        if (state.form.customSplitUnit === 'foreign') {
+          const tol = Math.max(1, draft.amount * 0.005);
+          if (sum <= 0 || Math.abs(sum - draft.amount) > tol) {
+            showToast(t('toastErrCustom'));
+            return;
+          }
+          customCopy = {};
+          let allocated = 0;
+          let maxId = state.members[0].id;
+          let maxRaw = -1;
+          state.members.forEach(m => {
+            const raw = Number(state.form.customShares[m.id]) || 0;
+            const twd = Math.round((raw / sum) * metrics.netTwd);
+            customCopy[m.id] = twd;
+            allocated += twd;
+            if (raw > maxRaw) { maxRaw = raw; maxId = m.id; }
+          });
+          if (allocated !== metrics.netTwd) {
+            customCopy[maxId] = Math.max(0, (customCopy[maxId] || 0) + (metrics.netTwd - allocated));
+          }
+        } else {
+          if (Math.abs(sum - metrics.netTwd) > 2) {
+            showToast(t('toastErrCustom'));
+            return;
+          }
+          customCopy = { ...state.form.customShares };
         }
-        customCopy = { ...state.form.customShares };
       }
 
       const rawName = el('expName').value.trim();
       const fallbackName = isZh() ? '旅遊消費' : 'Trip Expense';
       const name = rawName || fallbackName;
-      const icon = draft.taxMode !== 'none' ? '🛍️' : (draft.currency === 'JPY' ? '🗾' : '✈️');
+      const icon = CURRENCY_META[draft.currency]?.symbol || '$';
 
       const record = {
         id: state.editingExpenseId || ('e' + Date.now() + Math.random().toString(36).slice(2, 5)),
@@ -1771,15 +1985,20 @@
       }
 
       el('expName').value = '';
+      el('expAmount').value = '';
       state.form.customShares = {};
       saveState();
       translateStatic();
+      renderHeader();
       renderSettlementAndLedger();
       renderReceiptPreview();
+      if (state.form.splitMode === 'custom') renderCustomSplitInputs();
 
       if (window.innerWidth < 940) {
         state.activeMobileTab = 'settle';
         syncTabs();
+      } else {
+        el('expName').focus();
       }
     };
 
@@ -1830,9 +2049,17 @@
     };
 
     el('radarClearBtn').onclick = () => {
-      state.radarCarts[state.radarCountry] = [];
+      const country = state.radarCountry;
+      const prev = activeRadarCart().slice();
+      if (prev.length === 0) return;
+      state.radarCarts[country] = [];
       saveState();
       renderRadar();
+      showToast(t('toastCartCleared'), () => {
+        state.radarCarts[country] = prev;
+        saveState();
+        renderRadar();
+      });
     };
 
     el('radarSendToAddBtn').onclick = () => {
@@ -1956,24 +2183,6 @@
       saveState();
       renderAll();
       showToast(t('toastTripSaved'));
-    };
-    el('newBlankTripBtn').onclick = () => {
-      el('tripModal').classList.remove('show');
-      openConfirm(t('confirmBlankTitle'), t('confirmBlankBody'), () => {
-        const cleaned = sanitizeMembers(draftMembers);
-        if (cleaned) state.members = cleaned;
-        const customTitle = el('tripTitleInput').value.trim().slice(0, 50);
-        state.tripTitle = customTitle || '';
-        state.editingExpenseId = null;
-        state.expenses = [];
-        state.doneTransfers = {};
-        state.form.payer = state.members[0].id;
-        state.form.participants = state.members.map(m => m.id);
-        state.form.customShares = {};
-        saveState();
-        renderAll();
-        showToast(t('toastBlank'));
-      });
     };
 
     el('deleteTripBtn').onclick = () => {

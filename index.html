@@ -71,7 +71,7 @@
       <div class="trip-top">
         <div class="trip-title-wrap">
           <div class="trip-kicker">
-            <span dir="ltr">✈ TRIP LEDGER</span>
+            <span dir="ltr" class="kicker-label"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg> TRIP LEDGER</span>
             <select id="ledgerSelect" class="ledger-select" aria-label="Switch trip ledger"></select>
           </div>
           <h1 class="trip-title" id="tripTitle">Tokyo 5-Day Trip</h1>
@@ -79,7 +79,6 @@
         </div>
         <div class="trip-actions">
           <button class="btn-outline btn-sm" id="manageTripBtn" type="button" data-text="manageTrip">Trip &amp; People</button>
-          <button class="btn-outline btn-sm" id="resetDemoBtn" type="button" data-text="resetDemo">Reset Demo</button>
         </div>
       </div>
       <div class="trip-kpis">
@@ -106,15 +105,15 @@
       <!-- Left Column (Desktop): Add Expense & Tax-Free Radar -->
       <div class="left-col">
         <div class="desktop-left-tabs" role="tablist">
-          <button class="desktop-tab-btn active" data-left-tab="add" type="button" role="tab" aria-selected="true"><span aria-hidden="true">✍️</span> <span data-text="tabAdd">Add Expense</span></button>
-          <button class="desktop-tab-btn" data-left-tab="radar" type="button" role="tab" aria-selected="false"><span aria-hidden="true">🛍️</span> <span data-text="tabRadar">Tax-Free Radar</span></button>
+          <button class="desktop-tab-btn active" data-left-tab="add" type="button" role="tab" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> <span data-text="tabAdd">Add Expense</span></button>
+          <button class="desktop-tab-btn" data-left-tab="radar" type="button" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> <span data-text="tabRadar">Tax-Free Radar</span></button>
         </div>
 
         <!-- TAB 1: Add / Edit Expense -->
         <section class="card" id="paneAdd">
           <div class="card-header">
             <div>
-              <h2 class="card-title"><span aria-hidden="true">✍️</span> <span id="addFormTitle" data-text="addTitle">Add Expense (Tax × Card Calc)</span></h2>
+              <h2 class="card-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> <span id="addFormTitle" data-text="addTitle">Add Expense (Tax × Card Calc)</span></h2>
               <p class="card-subtitle" data-text="addSub">Auto-deduct tax-free refund &amp; card cashback for true TWD net cost</p>
             </div>
             <button type="button" class="btn-outline btn-xs" id="cancelEditBtn" data-text="btnCancelEdit" hidden>Cancel Edit</button>
@@ -140,7 +139,7 @@
                 <option value="EUR">EUR €</option>
                 <option value="USD">USD $</option>
               </select>
-              <input class="input amount-input num" id="expAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="5500" value="6600">
+              <input class="input amount-input num" id="expAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="6600">
             </div>
           </div>
 
@@ -158,14 +157,20 @@
 
           <!-- Credit Card Fee vs Cashback Toggle -->
           <div class="toggle-card active" id="cardToggleBox">
-            <button type="button" class="toggle-head" id="cardToggleHead" aria-expanded="true">
-              <span class="toggle-text-wrap">
-                <span class="toggle-title"><span aria-hidden="true">💳</span> <span data-text="cardTitle">Overseas Card Cashback</span></span>
-                <span class="toggle-desc num" id="cardSummaryDesc">Fee 1.5% vs Reward 3.0% → Net +1.5%</span>
-              </span>
-              <span class="switch" aria-hidden="true"></span>
-            </button>
-            <div class="card-rates-row">
+            <div class="toggle-bar">
+              <button type="button" class="toggle-head" id="cardToggleHead" aria-pressed="true">
+                <span class="toggle-text-wrap">
+                  <span class="toggle-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> <span data-text="cardTitle">Overseas Card Cashback</span></span>
+                  <span class="toggle-desc num" id="cardSummaryDesc">Fee 1.5% vs Reward 3.0% → Net +1.5%</span>
+                </span>
+                <span class="switch" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="card-rates-btn" id="cardRatesToggleBtn" aria-expanded="false" aria-controls="cardRatesRow">
+                <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span data-text="cardEditRates">Rates</span>
+              </button>
+            </div>
+            <div class="card-rates-row" id="cardRatesRow" hidden>
               <div class="mini-input-group">
                 <label for="cardFeeInput" data-text="cardFeeLabel">FX Fee</label>
                 <div class="mini-input-wrap">
@@ -234,7 +239,7 @@
         <section class="card pane-hidden-mobile" id="paneRadar">
           <div class="card-header">
             <div>
-              <h2 class="card-title"><span aria-hidden="true">🛍️</span> <span data-text="radarTitle">Tax-Free Threshold Radar</span></h2>
+              <h2 class="card-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> <span data-text="radarTitle">Tax-Free Threshold Radar</span></h2>
               <p class="card-subtitle" data-text="radarSub">Track JP ¥5,500, KR ₩15,000, or custom EU thresholds</p>
             </div>
           </div>
@@ -288,7 +293,7 @@
           <div class="cart-list" id="radarCartList"></div>
 
           <button type="button" class="btn-emerald" id="radarSendToAddBtn">
-            <span aria-hidden="true">🚀</span> <span data-text="radarSendBtn">Send Basket Total to "Add Expense"</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> <span data-text="radarSendBtn">Send Basket Total to "Add Expense"</span>
           </button>
         </section>
       </div>
@@ -299,7 +304,7 @@
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title"><span aria-hidden="true">💸</span> <span data-text="settleTitle">Min-Transfer Settlement</span></h2>
+              <h2 class="card-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> <span data-text="settleTitle">Min-Transfer Settlement</span></h2>
               <p class="card-subtitle" data-text="settleSub">Greedy min-cash-flow algorithm minimizes bank transfers</p>
             </div>
             <span class="settle-pill num" id="settleCountBadge">0 Transfers</span>
@@ -321,15 +326,15 @@
           <!-- Share Buttons (R053: Main workspace — result/snapshot sharing) -->
           <div class="share-actions">
             <button type="button" class="btn-line" id="copyLineBtn">
-              <span aria-hidden="true">💬</span> <span data-text="btnCopyLine">Copy LINE Settlement Text</span>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> <span data-text="btnCopyLine">Copy LINE Settlement Text</span>
             </button>
             <button type="button" class="btn-outline" id="copyHashBtn">
-              <span aria-hidden="true">🔗</span> <span data-text="btnCopyHash">Copy Read-Only Share URL</span>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> <span data-text="btnCopyHash">Copy Read-Only Share URL</span>
             </button>
           </div>
 
           <div class="hash-hint">
-            <span aria-hidden="true">🛡️</span>
+            <svg class="ico ico-sm hash-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span data-text="hashHint">Snapshot encoded in URL Hash. Friends open without login to view read-only settlement—zero edit conflicts.</span>
           </div>
         </section>
@@ -338,7 +343,7 @@
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title"><span aria-hidden="true">🧾</span> <span data-text="ledgerTitle">Trip Expense Ledger</span></h2>
+              <h2 class="card-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg> <span data-text="ledgerTitle">Trip Expense Ledger</span></h2>
               <p class="card-subtitle" data-text="ledgerSub">All amounts reflect true net TWD after tax-free &amp; card rewards</p>
             </div>
             <div class="ledger-head-right">
@@ -355,16 +360,16 @@
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-tabs" aria-label="Primary navigation">
     <button type="button" class="mobile-tab-btn active" data-mobile-tab="add">
-      <span class="tab-ico" aria-hidden="true">✍️</span>
+      <svg class="tab-ico ico-tab" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       <span data-text="tabAdd">Add Expense</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-mobile-tab="radar">
-      <span class="tab-ico" aria-hidden="true">🛍️</span>
+      <svg class="tab-ico ico-tab" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
       <span data-text="tabRadarShort">Tax Radar</span>
       <span class="tab-badge" id="mobileRadarBadge">!</span>
     </button>
     <button type="button" class="mobile-tab-btn" data-mobile-tab="settle">
-      <span class="tab-ico" aria-hidden="true">💸</span>
+      <svg class="tab-ico ico-tab" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
       <span data-text="tabSettleShort">Settle &amp; List</span>
       <span class="tab-badge emerald-bg num" id="mobileSettleBadge">0</span>
     </button>
@@ -378,7 +383,7 @@
     </form>
     <div class="help-share-row">
       <button id="shareAppBtn" class="btn-share-app" type="button">
-        <span aria-hidden="true">📤</span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         <span data-text="shareApp">Share TripTax</span>
       </button>
     </div>
@@ -424,7 +429,7 @@
   <div class="modal-backdrop" id="lineModal" role="dialog" aria-modal="true" aria-labelledby="lineModalTitle">
     <div class="modal-box">
       <div class="card-header modal-header">
-        <h3 class="card-title" id="lineModalTitle"><span aria-hidden="true">💬</span> <span data-text="modalLineTitle">LINE Settlement Text Copied</span></h3>
+        <h3 class="card-title" id="lineModalTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> <span data-text="modalLineTitle">LINE Settlement Text Copied</span></h3>
         <button type="button" class="modal-close" id="closeLineModal" aria-label="Close">✕</button>
       </div>
       <p class="card-subtitle" data-text="modalLineSub">Paste directly into your LINE group chat with savings &amp; exact transfers:</p>
@@ -440,7 +445,7 @@
   <div class="modal-backdrop" id="shareUrlModal" role="dialog" aria-modal="true" aria-labelledby="shareUrlTitle">
     <div class="modal-box">
       <div class="card-header modal-header">
-        <h3 class="card-title" id="shareUrlTitle"><span aria-hidden="true">🔗</span> <span data-text="modalShareTitle">Read-Only Share URL</span></h3>
+        <h3 class="card-title" id="shareUrlTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> <span data-text="modalShareTitle">Read-Only Share URL</span></h3>
         <button type="button" class="modal-close" id="closeShareUrlModal" aria-label="Close">✕</button>
       </div>
       <p class="card-subtitle" data-text="modalShareSub">Snapshot is encoded after #share=. Nothing is uploaded to any server.</p>
@@ -456,7 +461,7 @@
   <div class="modal-backdrop" id="rateModal" role="dialog" aria-modal="true" aria-labelledby="rateModalTitle">
     <div class="modal-box">
       <div class="card-header modal-header">
-        <h3 class="card-title" id="rateModalTitle"><span aria-hidden="true">💱</span> <span data-text="modalRateTitle">Custom FX Rates (to TWD)</span></h3>
+        <h3 class="card-title" id="rateModalTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg> <span data-text="modalRateTitle">Custom FX Rates (to TWD)</span></h3>
         <button type="button" class="modal-close" id="closeRateModal" aria-label="Close">✕</button>
       </div>
       <div class="field">
@@ -483,7 +488,7 @@
   <div class="modal-backdrop" id="tripModal" role="dialog" aria-modal="true" aria-labelledby="tripModalTitle">
     <div class="modal-box">
       <div class="card-header modal-header">
-        <h3 class="card-title" id="tripModalTitle"><span aria-hidden="true">🧳</span> <span data-text="modalTripTitle">Trip &amp; Travelers</span></h3>
+        <h3 class="card-title" id="tripModalTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> <span data-text="modalTripTitle">Trip &amp; Travelers</span></h3>
         <button type="button" class="modal-close" id="closeTripModal" aria-label="Close">✕</button>
       </div>
       <div class="field">
@@ -500,7 +505,7 @@
       </div>
       <div class="modal-actions modal-actions-stack">
         <button type="button" class="btn-primary" id="saveTripBtn" data-text="btnSaveTrip">Save Changes</button>
-        <button type="button" class="btn-outline btn-danger-outline" id="newBlankTripBtn" data-text="btnNewBlankTrip">Start Blank Trip (Clear Expenses)</button>
+        <button type="button" class="btn-outline" id="resetDemoBtn" data-text="resetDemo">Reset Demo</button>
         <button type="button" class="btn-outline btn-danger-outline" id="deleteTripBtn" data-text="deleteTripBtn" hidden>Delete This Trip</button>
       </div>
     </div>
@@ -518,7 +523,7 @@
     </div>
   </div>
 
-  <!-- Toast -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Toast (R098 Top Layer) -->
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>
 </html>

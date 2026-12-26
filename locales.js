@@ -77,7 +77,7 @@ const messages = {
     "labelPayer": "Paid By",
     "labelSplit": "Split Between",
     "splitEqual": "Split Equally",
-    "splitCustom": "Custom TWD",
+    "splitCustom": "Custom Split",
     "btnAddExpense": "Add to Ledger & Recalculate",
     "radarTitle": "Tax-Free Threshold Radar",
     "radarSub": "Track JP ¥5,500, KR ₩15,000, or custom EU thresholds",
@@ -88,10 +88,10 @@ const messages = {
     "clearCart": "Clear",
     "radarSendBtn": "Send Basket Total to “Add Expense”",
     "settleTitle": "Min-Transfer Settlement",
-    "settleSub": "Greedy min-cash-flow algorithm minimizes bank transfers",
+    "settleSub": "Auto-offsets mutual debts into the fewest possible transfers",
     "btnCopyLine": "Copy LINE Settlement Text",
     "btnCopyHash": "Copy Read-Only Share URL",
-    "hashHint": "Snapshot encoded in URL fragment (#share=). Friends open without login to view read-only settlement—zero edit conflicts.",
+    "hashHint": "Data lives right inside the URL—nothing is sent to any server. Friends open read-only with zero edit conflicts.",
     "ledgerTitle": "Trip Expense Ledger",
     "ledgerSub": "All amounts reflect true net TWD after tax-free & card rewards",
     "modalLineTitle": "LINE Settlement Text Copied",
@@ -160,7 +160,14 @@ const messages = {
     "toastAppShared": "App link copied!",
     "errBannerMsg": "Something went wrong. Reload or reset local data to recover.",
     "errReloadBtn": "Reload",
-    "errResetBtn": "Reset Data"
+    "errResetBtn": "Reset Data",
+    "btnUndo": "Undo",
+    "cardEditRates": "Rates",
+    "customSplitForeign": "Receipt",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Split rest",
+    "toastCartCleared": "Basket cleared.",
+    "toastUndone": "Action undone."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -249,10 +256,10 @@ const messages = {
     "clearCart": "清空",
     "radarSendBtn": "整車帶入「記一筆」直接入帳",
     "settleTitle": "最少轉帳結算",
-    "settleSub": "貪婪最小現金流演算法，省去來回轉帳麻煩",
+    "settleSub": "自動合併互抵，全團最少筆數一次結清",
     "btnCopyLine": "複製 LINE 群組結帳清單",
     "btnCopyHash": "複製唯讀分享網址",
-    "hashHint": "網址內嵌帳本快照（#share=），旅伴免註冊點開即看唯讀結算；防多人同時編輯互相覆蓋。",
+    "hashHint": "資料直接存在網址裡，不經過任何伺服器；旅伴免登入點開即看唯讀結算，不怕互相覆蓋。",
     "ledgerTitle": "旅遊消費明細",
     "ledgerSub": "所有金額均已換算為退稅＋刷卡後的真實台幣淨額",
     "modalLineTitle": "LINE 群組結帳文字已複製",
@@ -321,7 +328,14 @@ const messages = {
     "toastAppShared": "已複製正式網址！",
     "errBannerMsg": "發生未預期的錯誤，可重新載入或重設本機資料來恢復。",
     "errReloadBtn": "重新載入",
-    "errResetBtn": "重設資料"
+    "errResetBtn": "重設資料",
+    "btnUndo": "復原",
+    "cardEditRates": "費率",
+    "customSplitForeign": "原幣",
+    "customSplitTwd": "台幣",
+    "customSplitFill": "平分餘額",
+    "toastCartCleared": "已清空購物籃",
+    "toastUndone": "已復原"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -410,10 +424,10 @@ const messages = {
     "clearCart": "清空",
     "radarSendBtn": "整车带入“记一笔”",
     "settleTitle": "最少转账结算",
-    "settleSub": "贪婪最小现金流算法，减少来回转账",
+    "settleSub": "自动合并互抵，全团最少笔数一次结清",
     "btnCopyLine": "复制群聊结账清单",
     "btnCopyHash": "复制只读分享链接",
-    "hashHint": "链接内嵌账本快照（#share=），免注册查看只读结算。",
+    "hashHint": "数据直接保存在网址中，不经过任何服务器；同行免登录点开即看只读结算，不怕互相覆盖。",
     "ledgerTitle": "旅游消费明细",
     "ledgerSub": "金额均为退税与刷卡后的真实台币净额",
     "modalLineTitle": "结账文字已复制",
@@ -482,7 +496,14 @@ const messages = {
     "toastAppShared": "已复制正式网址！",
     "errBannerMsg": "发生未预期的错误，可重新加载或重设本地数据恢复。",
     "errReloadBtn": "重新加载",
-    "errResetBtn": "重设数据"
+    "errResetBtn": "重设数据",
+    "btnUndo": "撤销",
+    "cardEditRates": "费率",
+    "customSplitForeign": "原币",
+    "customSplitTwd": "台币",
+    "customSplitFill": "平分余额",
+    "toastCartCleared": "已清空购物篮",
+    "toastUndone": "已撤销"
   },
   "ja": {
     "name": "日本語",
@@ -643,7 +664,14 @@ const messages = {
     "toastAppShared": "リンクをコピーしました！",
     "errBannerMsg": "エラーが発生しました。再読み込みかデータの初期化で復旧できます。",
     "errReloadBtn": "再読み込み",
-    "errResetBtn": "データを初期化"
+    "errResetBtn": "データを初期化",
+    "btnUndo": "元に戻す",
+    "cardEditRates": "料率",
+    "customSplitForeign": "現地通貨",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "残りを均等割",
+    "toastCartCleared": "バスケットを空にしました。",
+    "toastUndone": "操作を取り消しました。"
   },
   "ko": {
     "name": "한국어",
@@ -804,7 +832,14 @@ const messages = {
     "toastAppShared": "앱 링크가 복사되었습니다!",
     "errBannerMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 데이터를 초기화해 복구하세요.",
     "errReloadBtn": "새로고침",
-    "errResetBtn": "데이터 초기화"
+    "errResetBtn": "데이터 초기화",
+    "btnUndo": "실행 취소",
+    "cardEditRates": "요율",
+    "customSplitForeign": "영수증 통화",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "잔액 균등분배",
+    "toastCartCleared": "장바구니를 비웠습니다.",
+    "toastUndone": "실행 취소되었습니다."
   },
   "es": {
     "name": "Español",
@@ -965,7 +1000,14 @@ const messages = {
     "toastAppShared": "¡Enlace copiado!",
     "errBannerMsg": "Algo salió mal. Recarga o restablece los datos locales para recuperar.",
     "errReloadBtn": "Recargar",
-    "errResetBtn": "Restablecer"
+    "errResetBtn": "Restablecer",
+    "btnUndo": "Deshacer",
+    "cardEditRates": "Tasas",
+    "customSplitForeign": "Recibo",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Repartir resto",
+    "toastCartCleared": "Cesta vaciada.",
+    "toastUndone": "Acción deshecha."
   },
   "pt": {
     "name": "Português",
@@ -1126,7 +1168,14 @@ const messages = {
     "toastAppShared": "Link copiado!",
     "errBannerMsg": "Ocorreu um erro. Recarregue ou redefina os dados locais para recuperar.",
     "errReloadBtn": "Recarregar",
-    "errResetBtn": "Redefinir"
+    "errResetBtn": "Redefinir",
+    "btnUndo": "Desfazer",
+    "cardEditRates": "Taxas",
+    "customSplitForeign": "Recibo",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Dividir resto",
+    "toastCartCleared": "Cesta limpa.",
+    "toastUndone": "Ação desfeita."
   },
   "fr": {
     "name": "Français",
@@ -1287,7 +1336,14 @@ const messages = {
     "toastAppShared": "Lien copié !",
     "errBannerMsg": "Une erreur est survenue. Rechargez ou réinitialisez les données locales.",
     "errReloadBtn": "Recharger",
-    "errResetBtn": "Réinitialiser"
+    "errResetBtn": "Réinitialiser",
+    "btnUndo": "Annuler",
+    "cardEditRates": "Taux",
+    "customSplitForeign": "Reçu",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Partager le reste",
+    "toastCartCleared": "Panier vidé.",
+    "toastUndone": "Action annulée."
   },
   "de": {
     "name": "Deutsch",
@@ -1448,7 +1504,14 @@ const messages = {
     "toastAppShared": "Link kopiert!",
     "errBannerMsg": "Ein Fehler ist aufgetreten. Neu laden oder lokale Daten zurücksetzen.",
     "errReloadBtn": "Neu laden",
-    "errResetBtn": "Zurücksetzen"
+    "errResetBtn": "Zurücksetzen",
+    "btnUndo": "Rückgängig",
+    "cardEditRates": "Sätze",
+    "customSplitForeign": "Beleg",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Rest teilen",
+    "toastCartCleared": "Korb geleert.",
+    "toastUndone": "Rückgängig gemacht."
   },
   "it": {
     "name": "Italiano",
@@ -1609,7 +1672,14 @@ const messages = {
     "toastAppShared": "Link copiato!",
     "errBannerMsg": "Si è verificato un errore. Ricarica o ripristina i dati locali.",
     "errReloadBtn": "Ricarica",
-    "errResetBtn": "Ripristina"
+    "errResetBtn": "Ripristina",
+    "btnUndo": "Annulla",
+    "cardEditRates": "Tassi",
+    "customSplitForeign": "Scontrino",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Dividi resto",
+    "toastCartCleared": "Carrello svuotato.",
+    "toastUndone": "Azione annullata."
   },
   "ru": {
     "name": "Русский",
@@ -1770,7 +1840,14 @@ const messages = {
     "toastAppShared": "Ссылка скопирована!",
     "errBannerMsg": "Произошла ошибка. Перезагрузите страницу или сбросьте локальные данные.",
     "errReloadBtn": "Обновить",
-    "errResetBtn": "Сбросить"
+    "errResetBtn": "Сбросить",
+    "btnUndo": "Отменить",
+    "cardEditRates": "Ставки",
+    "customSplitForeign": "По чеку",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Поделить остаток",
+    "toastCartCleared": "Корзина очищена.",
+    "toastUndone": "Действие отменено."
   },
   "tr": {
     "name": "Türkçe",
@@ -1931,7 +2008,14 @@ const messages = {
     "toastAppShared": "Bağlantı kopyalandı!",
     "errBannerMsg": "Bir sorun oluştu. Yeniden yükleyin veya yerel verileri sıfırlayın.",
     "errReloadBtn": "Yeniden yükle",
-    "errResetBtn": "Verileri sıfırla"
+    "errResetBtn": "Verileri sıfırla",
+    "btnUndo": "Geri al",
+    "cardEditRates": "Oranlar",
+    "customSplitForeign": "Fiş para birimi",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Kalanı böl",
+    "toastCartCleared": "Sepet temizlendi.",
+    "toastUndone": "İşlem geri alındı."
   },
   "ar": {
     "name": "العربية",
@@ -2092,7 +2176,14 @@ const messages = {
     "toastAppShared": "تم نسخ الرابط!",
     "errBannerMsg": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط البيانات المحلية.",
     "errReloadBtn": "إعادة التحميل",
-    "errResetBtn": "إعادة الضبط"
+    "errResetBtn": "إعادة الضبط",
+    "btnUndo": "تراجع",
+    "cardEditRates": "النسب",
+    "customSplitForeign": "عملة الفاتورة",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "تقسيم الباقي",
+    "toastCartCleared": "تم تفريغ السلة.",
+    "toastUndone": "تم التراجع."
   },
   "hi": {
     "name": "हिन्दी",
@@ -2253,7 +2344,14 @@ const messages = {
     "toastAppShared": "लिंक कॉपी किया गया!",
     "errBannerMsg": "कोई त्रुटि हुई। पुनः लोड करें या स्थानीय डेटा रीसेट करें।",
     "errReloadBtn": "रीलोड करें",
-    "errResetBtn": "रीसेट करें"
+    "errResetBtn": "रीसेट करें",
+    "btnUndo": "पूर्ववत करें",
+    "cardEditRates": "दरें",
+    "customSplitForeign": "रसीद मुद्रा",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "शेष बाँटें",
+    "toastCartCleared": "टोकरी खाली कर दी गई।",
+    "toastUndone": "क्रिया पूर्ववत की गई।"
   },
   "bn": {
     "name": "বাংলা",
@@ -2414,7 +2512,14 @@ const messages = {
     "toastAppShared": "লিঙ্ক কপি হয়েছে!",
     "errBannerMsg": "একটি সমস্যা হয়েছে। রিলোড করুন বা স্থানীয় ডেটা রিসেট করুন।",
     "errReloadBtn": "রিলোড",
-    "errResetBtn": "রিসেট"
+    "errResetBtn": "রিসেট",
+    "btnUndo": "আগের অবস্থায় ফেরান",
+    "cardEditRates": "হার",
+    "customSplitForeign": "রসিদের মুদ্রা",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "বাকিটা ভাগ করুন",
+    "toastCartCleared": "ঝুড়ি খালি করা হয়েছে।",
+    "toastUndone": "কাজটি বাতিল করা হয়েছে।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2575,7 +2680,14 @@ const messages = {
     "toastAppShared": "Tautan disalin!",
     "errBannerMsg": "Terjadi kesalahan. Muat ulang atau reset data lokal untuk memulihkan.",
     "errReloadBtn": "Muat ulang",
-    "errResetBtn": "Reset data"
+    "errResetBtn": "Reset data",
+    "btnUndo": "Urungkan",
+    "cardEditRates": "Tarif",
+    "customSplitForeign": "Struk",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Bagi sisa",
+    "toastCartCleared": "Keranjang dikosongkan.",
+    "toastUndone": "Tindakan dibatalkan."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2736,7 +2848,14 @@ const messages = {
     "toastAppShared": "Đã sao chép liên kết!",
     "errBannerMsg": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại dữ liệu cục bộ để khôi phục.",
     "errReloadBtn": "Tải lại",
-    "errResetBtn": "Đặt lại dữ liệu"
+    "errResetBtn": "Đặt lại dữ liệu",
+    "btnUndo": "Hoàn tác",
+    "cardEditRates": "Mức phí",
+    "customSplitForeign": "Tiền hóa đơn",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "Chia phần dư",
+    "toastCartCleared": "Đã xóa giỏ hàng.",
+    "toastUndone": "Đã hoàn tác."
   },
   "th": {
     "name": "ไทย",
@@ -2897,7 +3016,14 @@ const messages = {
     "toastAppShared": "คัดลอกลิงก์แล้ว!",
     "errBannerMsg": "เกิดข้อผิดพลาด โหลดหน้าใหม่หรือรีเซ็ตข้อมูลในเครื่องเพื่อกู้คืน",
     "errReloadBtn": "โหลดใหม่",
-    "errResetBtn": "รีเซ็ตข้อมูล"
+    "errResetBtn": "รีเซ็ตข้อมูล",
+    "btnUndo": "เลิกทำ",
+    "cardEditRates": "อัตรา",
+    "customSplitForeign": "ตามใบเสร็จ",
+    "customSplitTwd": "TWD",
+    "customSplitFill": "หารส่วนที่เหลือ",
+    "toastCartCleared": "ล้างตะกร้าแล้ว",
+    "toastUndone": "เลิกทำแล้ว"
   }
 };
 

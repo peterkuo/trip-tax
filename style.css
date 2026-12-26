@@ -49,26 +49,52 @@
   --tap-min: 44px;
   --font: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 
-  /* Safe area extra top gap for notched phones */
-  --top-gap: 40px;
-}
-
-@supports (height: 1svh) {
-  :root {
-    --top-gap: clamp(40px, 6svh, 72px);
-  }
-}
-
-@media (max-height: 500px) {
-  :root {
-    --top-gap: 28px;
-  }
+  /* Compact safe area extra top gap for notched phones */
+  --top-gap: 6px;
 }
 
 @media (min-width: 940px) {
   :root {
-    --top-gap: 10px;
+    --top-gap: 8px;
   }
+}
+
+.ico {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.ico-sm {
+  width: 14px;
+  height: 14px;
+}
+
+.ico-tab {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.kicker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hash-ico {
+  margin-top: 2px;
+  color: var(--emerald-ink);
 }
 
 * {
@@ -872,7 +898,7 @@ h1, h2, h3, p {
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 12px 14px;
+  padding: 10px 12px;
   margin-bottom: 14px;
   transition: background 0.18s, border-color 0.18s;
 }
@@ -882,8 +908,15 @@ h1, h2, h3, p {
   border-color: var(--blue-border);
 }
 
+.toggle-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .toggle-head {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   min-height: var(--tap-min);
   border: none;
   background: transparent;
@@ -897,6 +930,34 @@ h1, h2, h3, p {
   font-family: var(--font);
   color: inherit;
   touch-action: manipulation;
+}
+
+.card-rates-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.card-rates-btn:hover,
+.card-rates-btn[aria-expanded="true"] {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--surface);
 }
 
 .toggle-text-wrap {
@@ -952,16 +1013,12 @@ h1, h2, h3, p {
 }
 
 .card-rates-row {
-  display: none;
+  display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px dashed var(--blue-border);
-}
-
-.toggle-card.active .card-rates-row {
-  display: grid;
 }
 
 .mini-input-group {
@@ -1139,6 +1196,60 @@ h1, h2, h3, p {
   display: flex;
 }
 
+.custom-split-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border-strong);
+  margin-bottom: 4px;
+}
+
+.custom-unit-group {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.custom-unit-btn {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.custom-unit-btn.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.custom-fill-btn {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--blue-border);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.custom-fill-btn:hover {
+  border-color: var(--blue);
+}
+
 .custom-split-row {
   display: flex;
   align-items: center;
@@ -1189,6 +1300,13 @@ h1, h2, h3, p {
   gap: 8px;
   touch-action: manipulation;
   transition: transform 0.12s, background 0.15s;
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
 .btn-primary:hover {
@@ -2301,12 +2419,15 @@ dialog pre {
   gap: 8px;
 }
 
-/* Toast */
+/* Toast (R098 Top Layer) */
 .toast {
   position: fixed;
+  inset: auto;
   top: calc(env(safe-area-inset-top, 0px) + var(--top-gap) + 62px);
   left: 50%;
   transform: translateX(-50%) translateY(-16px);
+  margin: 0;
+  border: none;
   z-index: 100;
   background: #1C1917;
   color: #fff;
@@ -2320,11 +2441,40 @@ dialog pre {
   transition: opacity 0.22s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   max-width: 92vw;
   text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+.toast.has-undo {
+  pointer-events: auto;
+  padding: 6px 8px 6px 16px;
+}
+
+.toast-undo-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #93C5FD;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 800;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.toast-undo-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
 }
 
 .empty-state {

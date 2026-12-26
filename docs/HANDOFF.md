@@ -4,7 +4,11 @@
 
 - 專為出國自由行設計的「免註冊旅遊分帳 × 退稅刷卡實價計算機」。
 - 全裝置支援（行動優先：單手底部三段切換列；桌面 ≥ 940px 雙欄工作台）。不依賴後端、登入或即時匯率 API，零廣告、離線可用。
-- 首發版號：`v001 · Beta`；前版：`v002 · Beta`；現行版號：**`v003 · Beta`**（`version.js` 為 `v003`，頁首低調顯示 `v003 · Beta by TaiOne`）。
+- 首發版號：`v001 · Beta`；前版：`v003 · Beta`；現行版號：**`v004 · Beta`**（`version.js` 為 `v004`，頁首低調顯示 `v004 · Beta by TaiOne`）。
+- **REVIEW.md 審查修繕（2026-12-26，`v004 · Beta`）**：依 `docs/REVIEW.md` 完成全部 Top 3 與關鍵 Bug 修繕：
+  1. **首屏與記帳流止血**：將手機頂列 `--top-gap` 自 `clamp(40px, 6svh, 72px)` 降為 `6px` 釋放首屏空間；`#expAmount` 改為 `placeholder="6600"` 不預填死數字且送出消費後強制清空（支援 Enter 快速送出）；刷卡費率列預設收折並支援點擊「費率」展開微調且持久化記憶；#toast 升級 `popover="manual"`（R098 Top Layer）並為刪除消費與清空購物籃加入 4 秒一鍵「復原（Undo）」（R099）。
+  2. **唯讀模式與實戰體驗**：`#share=` 唯讀連結開啟時手機預設落點改為 `settle`（結算明細）分頁並鎖定編輯／重設操作；自訂分帳預設支援以消費原幣別輸入並附「平分餘額」鈕（仍支援切換台幣且完全相容既有資料結構）；`#taxSegmented` 與明細標籤隨幣別動態顯示稅率（EUR 12%、USD 8%/5%）；`#quickChips` 去東京化為通用消費分類。
+  3. **視覺與分享收斂**：主介面、分頁、按鈕與彈窗去 Emoji 全面改為細線單色內嵌 SVG；將 `#resetDemoBtn` 收進 `#tripModal` 並移除重複且會清空當前帳本的 `#newBlankTripBtn`（統一由 `#ledgerSelect` 新增空白帳本）；去工程師腔並於 `buildLineText()` 結尾附上乾淨正式網址 `https://peterkuo.github.io/trip-tax/`；同步補齊 18 語系至 166 keys。
 - **轉正評估（2026-12-25）**：本輪已完成 R2 規範升級（`webapp-kit` `d6540e5`）、UI 專業打磨、R053 分享按鈕、GitHub Actions CI 與 `v002` 封存，但因 **iPhone / Android 實機測試與正式站 GoatCounter 入帳尚未驗證**，故依 `publishing.md` **維持 `Beta`**；待實機驗收完成後再評估轉正。
 
 ## 使用者已確認的偏好、專案例外及原因
@@ -67,10 +71,12 @@ node tools/publish.mjs
 
 ## 已測項目與結果、實機待測項目
 
-- **已測（`v003 · Beta` 自動化）**：
+- **已測（`v004 · Beta` 自動化，2026-12-26）**：
   - `node --check` 全部根目錄 `.js` 檔：PASS（0 語法錯誤）。
-  - `node --test tools/verify.mjs`：**20/20 PASS**（含 `v001`/`v002` 封存隔離、18 語系 159 keys、OG meta、Design Tokens、`prefers-reduced-motion`、R053 分享鍵位置、`toastReadonly` 一致性、`verify.yml` 存在、R042 單次放行、GoatCounter 隱私、SW 快取隔離）。
-  - 暫存無頭 Edge CDP 煙霧測試（測完已刪）：**10/10 PASS**（0 `console.error` / `pageerror` / 失敗請求、0 重複 `id`、桌面 `1280×800` 與手機 `390×844` `zh-TW`/`en`/`de`/`ar` RTL 0 水平溢位與 0 裁切、頂列/主按鍵/R053 分享鍵/`.done-check`/`.exp-act` 皆 ≥ 44px、`?` 開關說明、`Esc` 關彈窗、R053 `navigator.share` 與剪貼簿降級＋1.8s 自動消失 Toast、`schemaVersion: 2` 重整還原、損毀 JSON `localStorage` 安全降級、全域錯誤逃生列＋重設自救、`#share=` 唯讀模式、`file:// offline.html` `v003`）。
+  - `node tools/prepare-preview.mjs`：`Preview v004`，重建 `offline.html` 通過。
+  - `node --test tools/verify.mjs`：**20/20 PASS**（18 語系 166 keys、離線單檔、CSP 封存、GoatCounter 隱私、R2/R053 合規）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs trip-tax`：**PASS（0 error, 0 warn）**（已落實 R098 Top Layer Toast 與 `decodeSharePayload` `JSON.parse` 防護）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs trip-tax`：**PASS（5/5 gates）**。
 - **實機待測項目（轉正 `v004` 前必驗）**：
   - iPhone / iPad Safari：頂端安全區清晰度、加入主畫面獨立啟動、手動更新按鈕、螢幕鍵盤遮擋與捲動、長按複製與 CSV 下載。
   - Android Chrome：安裝並建立捷徑、LINE 內建瀏覽器剪貼簿複製降級與 CSV 匯出體驗。
