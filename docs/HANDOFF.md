@@ -4,7 +4,10 @@
 
 - 專為出國自由行設計的「免註冊旅遊分帳 × 退稅刷卡實價計算機」。
 - 全裝置支援（行動優先：單手底部三段切換列；桌面 ≥ 940px 雙欄工作台）。不依賴後端、登入或即時匯率 API，零廣告、離線可用。
-- 首發版號：`v001 · Beta`；前版：`v003 · Beta`；現行版號：**`v004 · Beta`**（`version.js` 為 `v004`，頁首低調顯示 `v004 · Beta by TaiOne`）。
+- 首發版號：`v001 · Beta`；前版：`v004 · Beta`；現行版號：**`v005 · Beta`**（`version.js` 為 `v005`，頁首低調顯示 `v005 · Beta by TaiOne`）。
+- **Wave 3 煙霧測試修復（2026-12-27，`v005 · Beta`）**：
+  - `style.css`：`.trip-kpis` 補 `overflow-x: clip;` 截斷打孔偽元素 `::before/::after`（`left/right: -8px`）造成的 `section.trip-card` 內部水平裁切（桌機/手機直/手機橫三視窗歸零）；`.topbar` 由 `position: sticky` 改回 `position: relative` 消除桌機與手機捲到底部時頂列遮擋控件；重建 `offline.html`（`v005`）。
+  - 驗收通過：`stability-lint.mjs`（0 error / 2 warn）、`node --test tools/verify.mjs`（20/20 PASS）、`stability-smoke.mjs`（8/8 gates，3 low warn `SCROLL_UNDER_DOCK`）。
 - **REVIEW.md 審查修繕（2026-12-26，`v004 · Beta`）**：依 `docs/REVIEW.md` 完成全部 Top 3 與關鍵 Bug 修繕：
   1. **首屏與記帳流止血**：將手機頂列 `--top-gap` 自 `clamp(40px, 6svh, 72px)` 降為 `6px` 釋放首屏空間；`#expAmount` 改為 `placeholder="6600"` 不預填死數字且送出消費後強制清空（支援 Enter 快速送出）；刷卡費率列預設收折並支援點擊「費率」展開微調且持久化記憶；#toast 升級 `popover="manual"`（R098 Top Layer）並為刪除消費與清空購物籃加入 4 秒一鍵「復原（Undo）」（R099）。
   2. **唯讀模式與實戰體驗**：`#share=` 唯讀連結開啟時手機預設落點改為 `settle`（結算明細）分頁並鎖定編輯／重設操作；自訂分帳預設支援以消費原幣別輸入並附「平分餘額」鈕（仍支援切換台幣且完全相容既有資料結構）；`#taxSegmented` 與明細標籤隨幣別動態顯示稅率（EUR 12%、USD 8%/5%）；`#quickChips` 去東京化為通用消費分類。

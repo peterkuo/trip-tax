@@ -151,8 +151,7 @@ h1, h2, h3, p {
 
 /* Top Bar */
 .topbar {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 40;
   padding-top: calc(env(safe-area-inset-top, 0px) + var(--top-gap));
   background: rgba(250, 248, 245, 0.9);
@@ -484,6 +483,7 @@ h1, h2, h3, p {
   padding: 14px 20px 16px;
   border-top: 1px dashed var(--border-strong);
   background: linear-gradient(180deg, rgba(250, 248, 245, 0.5), rgba(250, 248, 245, 0.94));
+  overflow-x: clip;
 }
 
 .trip-kpis::before,
@@ -3055,7 +3055,7 @@ SOFTWARE.</pre></details>
   <!-- Toast (R098 Top Layer) -->
   <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
