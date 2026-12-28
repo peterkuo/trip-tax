@@ -660,6 +660,12 @@ h1, h2, h3, p {
 }
 
 @media (max-width: 939px) {
+  html {
+    scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  .topbar-inner {
+    padding-block: 0 4px;
+  }
   .pane-hidden-mobile {
     display: none !important;
   }
@@ -688,9 +694,15 @@ h1, h2, h3, p {
   }
 }
 
+@media (max-width: 369px) {
+  .brand-badge { display: none; }
+  .brand-icon { display: none; }
+}
+
 @media (max-width: 520px) {
   .topbar-inner {
-    padding: 6px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+    padding: 0 max(10px, env(safe-area-inset-right, 0px)) 4px max(10px, env(safe-area-inset-left, 0px));
+    flex-wrap: nowrap;
     gap: 6px;
   }
   .topbar-left {
@@ -705,8 +717,8 @@ h1, h2, h3, p {
     font-size: 15px;
   }
   .topbar-right {
-    width: 100%;
-    justify-content: flex-start;
+    width: auto;
+    justify-content: flex-end;
     gap: 6px;
   }
   .lang-select,
@@ -1982,7 +1994,8 @@ h1, h2, h3, p {
 
 .exp-actions {
   display: flex;
-  gap: 4px;
+  gap: 8px;
+  flex-wrap: wrap;
   margin-top: 4px;
 }
 
@@ -2420,6 +2433,25 @@ dialog pre {
 }
 
 /* Toast (R098 Top Layer) */
+#saveWarning {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  background: #fff1bf;
+  color: #673300;
+  padding: 10px 16px;
+  text-align: center;
+}
+
+#helpDialog #language {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  margin: 0 0 10px;
+}
+
+.toast:not(:popover-open) { display: none; }
+
 .toast {
   position: fixed;
   inset: auto;

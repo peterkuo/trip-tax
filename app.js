@@ -209,7 +209,7 @@
 
   function t(key) {
     const code = activeLang();
-    return (messages[code] && messages[code][key]) || messages.en[key] || key;
+    return (messages[code] && messages[code][key]) || messages.en[key] || '';
   }
 
   /* Application State */
@@ -269,12 +269,18 @@
     resetBtn.type = 'button';
     resetBtn.textContent = t('errResetBtn');
     resetBtn.onclick = () => {
-      try { localStorage.removeItem(STATE_KEY); } catch {}
+      if (state.readOnly || blocked) return;
+      queueWrite(() => {
+        if (localStorage.getItem(STATE_KEY) !== lastRaw) throw Error('Ledger changed');
+        localStorage.removeItem(STATE_KEY);
+        lastRaw = null;
+      });
       const fresh = makeDemoLedger();
       state.readOnly = false;
       state.ledgers = [fresh];
       state.activeLedgerId = fresh.id;
       loadLedgerIntoState(fresh);
+      viewBase = snapshot();
       wrap.remove();
       errorEscapeShown = false;
       try { renderAll(); } catch { window.history.go(0); }
@@ -397,24 +403,158 @@
     state.editingExpenseId = null;
   }
 
-  /* Safe Persistence */
-  function saveState() {
-    if (state.readOnly) return;
+  /* Each queued write carries only the changes since this tab's last action.
+     Never treat an old tab's entire ledger as the latest saved copy. */
+  let viewBase;
+  let lastRaw;
+  let pending = Promise.resolve();
+  let blocked = false;
+  let recentWrite;
+  let writes = 0;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  function snapshot() {
     syncActiveLedgerFromState();
-    try {
-      const payload = {
-        v: SCHEMA_VERSION,
-        schemaVersion: SCHEMA_VERSION,
-        activeLedgerId: state.activeLedgerId,
-        ledgers: state.ledgers,
-        cardPrefs: {
-          useCard: !!state.form.useCard,
-          cardFee: state.form.cardFee,
-          cardReward: state.form.cardReward
-        }
-      };
-      localStorage.setItem(STATE_KEY, JSON.stringify(payload));
-    } catch {}
+    const { useCard, cardFee, cardReward } = state.form;
+    return JSON.parse(JSON.stringify({
+      v: SCHEMA_VERSION, schemaVersion: SCHEMA_VERSION,
+      activeLedgerId: state.activeLedgerId, ledgers: state.ledgers,
+      cardPrefs: { useCard, cardFee, cardReward }
+    }));
+  }
+
+  function mergeEdit(base, edit, live, key = '') {
+    if (same(base, edit) || same(edit, live)) return live;
+    if (same(base, live)) return edit;
+    // A ledger switch is a view preference. Do not change another tab's ledger data.
+    if (key === 'activeLedgerId') return edit;
+    if ([base, edit, live].every(Array.isArray) && key !== 'members') {
+      const byId = list => new Map(list.map(row => [row.id, row]));
+      const old = byId(base), mine = byId(edit), current = byId(live);
+      if (old.size !== base.length || mine.size !== edit.length || current.size !== live.length) {
+        throw Error('Duplicate ID');
+      }
+      const ids = new Set([...mine.keys(), ...current.keys()]);
+      return [...ids].map(id => mergeEdit(old.get(id), mine.get(id), current.get(id),
+        key === 'ledgers' ? 'ledger' : 'row')).filter(Boolean);
+    }
+    if (key !== 'row' && [base, edit, live].every(x => x && typeof x === 'object' && !Array.isArray(x))) {
+      if (key === 'ledger' && (!same(base.members, live.members) || !same(base.members, edit.members))) {
+        throw Error('Traveler list changed');
+      }
+      const merged = { ...live };
+      for (const field of new Set([...Object.keys(base), ...Object.keys(edit)])) {
+        const value = mergeEdit(base[field], edit[field], live[field], field);
+        if (value === undefined) delete merged[field];
+        else merged[field] = value;
+      }
+      return merged;
+    }
+    throw Error('Conflicting edit');
+  }
+
+  function warnUnsaved() {
+    blocked = true;
+    const notice = el('saveWarning');
+    notice.hidden = false;
+    notice.textContent = t('saveWarning');
+    hideToast();
+  }
+
+  function queueWrite(write) {
+    const run = () => {
+      if (blocked) return;
+      return navigator.locks?.request ? navigator.locks.request(STATE_KEY, write) : write();
+    };
+    writes++;
+    pending = pending.then(run).catch(warnUnsaved).finally(() => { writes--; });
+  }
+
+  // A separate renderer may still have the previous persistence snapshot
+  // when it acquires the lock. Reconcile sibling commits, never a clear.
+  window.addEventListener('storage', event => {
+    if (state.readOnly || blocked || (event.key !== null && event.key !== STATE_KEY)) return;
+    if (event.newValue === null) {
+      recentWrite = undefined;
+      if (lastRaw !== null) warnUnsaved();
+      return;
+    }
+    const own = recentWrite;
+    if (!own || !event.newValue || event.oldValue !== own.parent || event.newValue === own.value) return;
+    queueWrite(() => {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (raw !== event.newValue || recentWrite !== own) return;
+      let sibling;
+      try { sibling = JSON.parse(raw); } catch { return warnUnsaved(); }
+      const merged = mergeEdit(own.base, own.result, sibling);
+      if (same(merged, sibling)) return;
+      persist(raw, sibling, merged);
+      lastRaw = undefined;
+    });
+  });
+
+  function persist(parent, base, result) {
+    if (result.ledgers.length > MAX_LEDGERS || result.ledgers.some(l =>
+      l.expenses.length > 200 || Object.values(l.radarCarts).some(cart => cart.length > 100))) {
+      throw Error('Ledger capacity');
+    }
+    // Distinguish a new commit even if Undo has returned to an earlier value.
+    const value = JSON.stringify({ ...result, revision: makeLedgerId() });
+    try { localStorage.setItem(STATE_KEY, value); } catch (error) { warnUnsaved(); throw error; }
+    recentWrite = { parent, base, result: structuredClone(result), value };
+    lastRaw = value;
+  }
+
+  function saveState(reset = false) {
+    if (state.readOnly || blocked) return;
+    const base = viewBase;
+    const edit = snapshot();
+    viewBase = edit;
+    queueWrite(async () => {
+      // Allow the previous writer's storage notification to reach this renderer.
+      await new Promise(resolve => setTimeout(resolve, 8));
+      const raw = localStorage.getItem(STATE_KEY);
+      if (raw === null && lastRaw !== null) throw Error('Storage cleared');
+      let live = base;
+      if (raw !== lastRaw) {
+        try { live = JSON.parse(raw); } catch { return warnUnsaved(); }
+        if (!Array.isArray(live?.ledgers)) throw Error('Changed format');
+        if (reset && !same(live.ledgers, base.ledgers)) throw Error('Changed before reset');
+      }
+      const result = mergeEdit(base, edit, live);
+      const editedTrip = edit.ledgers.find(l => l.id === edit.activeLedgerId);
+      if (state.editingExpenseId && !same(
+        editedTrip.expenses.find(x => x.id === state.editingExpenseId),
+        result.ledgers.find(l => l.id === edit.activeLedgerId)?.expenses.find(x => x.id === state.editingExpenseId)
+      )) throw Error('Editing a changed expense');
+      const active = result.ledgers.find(l => l.id === edit.activeLedgerId);
+      if (!active || !same(active.members, editedTrip.members)) {
+        throw Error('Trip or travelers changed');
+      }
+      persist(raw, live, result);
+      if (state.readOnly) return;
+      if (viewBase !== edit) {
+        // Further queued edits still refer to the unmerged view.
+        if (!same(result, edit)) lastRaw = undefined;
+      } else if (!same(result.ledgers, edit.ledgers)) {
+        state.ledgers = result.ledgers;
+        Object.assign(state, {
+          expenses: active.expenses, tripTitle: active.tripTitle, rates: active.rates,
+          doneTransfers: active.doneTransfers, radarCarts: active.radarCarts,
+          radarCountry: active.radarCountry, radarCustomEur: active.radarCustomEur
+        });
+        viewBase = snapshot();
+        renderHeader();
+        renderRadar();
+        renderSettlementAndLedger();
+        renderReceiptPreview();
+      }
+      if (!same(result.cardPrefs, edit.cardPrefs) || result.activeLedgerId !== edit.activeLedgerId) {
+        lastRaw = undefined;
+      }
+      // Keep the lock until other renderer processes can observe this write.
+      await new Promise(resolve => setTimeout(resolve, 24));
+    });
   }
 
   function sanitizeMembers(raw) {
@@ -492,6 +632,7 @@
   function loadLocalState() {
     try {
       const raw = localStorage.getItem(STATE_KEY);
+      lastRaw = raw;
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
@@ -699,8 +840,8 @@
     }
 
     // Greedy min-cash-flow transfer matching
-    const creditors = balances.filter(b => b.net > 1).map(b => ({ id: b.id, amt: b.net })).sort((a, b) => b.amt - a.amt);
-    const debtors = balances.filter(b => b.net < -1).map(b => ({ id: b.id, amt: -b.net })).sort((a, b) => b.amt - a.amt);
+    const creditors = balances.filter(b => b.net > 0).map(b => ({ id: b.id, amt: b.net })).sort((a, b) => b.amt - a.amt);
+    const debtors = balances.filter(b => b.net < 0).map(b => ({ id: b.id, amt: -b.net })).sort((a, b) => b.amt - a.amt);
 
     const transfers = [];
     let i = 0;
@@ -756,6 +897,8 @@
   }
 
   function showToast(msg, undoAction) {
+    if (blocked) return;
+    const ledgerId = state.activeLedgerId;
     const toast = el('toast');
     clearTimeout(toastTimer);
     toast.replaceChildren();
@@ -767,6 +910,7 @@
       btn.onclick = () => {
         clearTimeout(toastTimer);
         hideToast();
+        if (ledgerId !== state.activeLedgerId) return;
         undoAction();
         showToast(t('toastUndone'));
       };
@@ -1132,6 +1276,13 @@
     }
   }
 
+  function invalidCharge() {
+    const fields = ['expAmount'];
+    if (state.form.useCard) fields.push('cardFeeInput', 'cardRewardInput');
+    return fields.map(el).find(input => !input.value || !input.validity.valid ||
+      (input.id === 'expAmount' && !(input.valueAsNumber > 0 && input.valueAsNumber <= Number.MAX_SAFE_INTEGER / 10000)));
+  }
+
   function renderReceiptPreview() {
     const draft = getLiveFormExpense();
     const m = calcExpenseMetrics(draft);
@@ -1173,6 +1324,14 @@
       ? '手續費 ' + draft.cardFee + '% vs 回饋 ' + draft.cardReward + '% → ' + (Number(netPct) >= 0 ? '淨賺 ' + netPct + '%' : '淨扣 ' + Math.abs(Number(netPct)) + '%')
       : 'Fee ' + draft.cardFee + '% vs Reward ' + draft.cardReward + '% → Net ' + (Number(netPct) >= 0 ? '+' + netPct + '%' : netPct + '%');
 
+    if (invalidCharge()) {
+      for (const id of ['recOrig', 'recTaxSaved', 'recCardSaved', 'recNet', 'recPerPerson']) {
+        el(id).textContent = '—';
+      }
+      if (state.form.useCard && ['cardFeeInput','cardRewardInput'].some(id => !el(id).validity.valid)) {
+        el('cardSummaryDesc').textContent = '—';
+      }
+    }
     if (state.form.splitMode === 'custom') updateCustomDiff();
   }
 
@@ -1183,7 +1342,7 @@
     const cMeta = CURRENCY_META[country];
     const cart = activeRadarCart();
     const threshold = radarThreshold(country);
-    const total = cart.reduce((s, item) => s + item.price, 0);
+    const total = cart.reduce((s, item) => s + Math.round(item.price * 100), 0) / 100;
     const pct = Math.min(100, Math.round((total / threshold) * 100));
     const reached = total >= threshold;
     const diff = Math.max(0, threshold - total);
@@ -1198,6 +1357,8 @@
     });
     const eurRow = el('radarEurRow');
     eurRow.hidden = country !== 'EUR';
+    el('radarStatusBox').hidden = false;
+    el('radarSendToAddBtn').disabled = false;
     if (country === 'EUR' && document.activeElement !== el('radarEurInput')) {
       el('radarEurInput').value = String(threshold);
     }
@@ -1316,8 +1477,8 @@
       const card = makeEl('div', 'bal-card');
       const nameRow = makeEl('div', 'bal-name');
       nameRow.append(createAvatar(m), makeEl('span', '', memberName(m.id)));
-      const cls = b.net > 1 ? 'pos' : (b.net < -1 ? 'neg' : 'zero');
-      const txt = b.net > 1 ? '+' + fmtTwd(b.net) : (b.net < -1 ? '-' + fmtTwd(-b.net) : t('settledTag'));
+      const cls = b.net > 0 ? 'pos' : (b.net < 0 ? 'neg' : 'zero');
+      const txt = b.net > 0 ? '+' + fmtTwd(b.net) : (b.net < 0 ? '-' + fmtTwd(-b.net) : t('settledTag'));
       card.append(
         nameRow,
         makeEl('div', 'bal-val num ' + cls, txt),
@@ -1349,6 +1510,7 @@
         const chk = makeEl('button', 'done-check');
         chk.append(makeEl('span', '', '✓'));
         chk.type = 'button';
+        chk.disabled = state.readOnly;
         chk.setAttribute('aria-pressed', String(isDone));
         chk.setAttribute('aria-label', memberName(tr.from) + ' → ' + memberName(tr.to) + ' ' + t('settledTag'));
         chk.onclick = () => {
@@ -1681,11 +1843,18 @@
   /* Update safety guard for site.js */
   window.triptaxCanApplyUpdate = () => {
     const anyModal = ['lineModal', 'shareUrlModal', 'rateModal', 'tripModal', 'confirmModal'].some(id => el(id).classList.contains('show'));
-    return !state.editingExpenseId && !anyModal;
+    return !writes && !blocked && !state.editingExpenseId && !anyModal;
   };
 
   /* Bind Events */
   function bindEvents() {
+    for (const id of ['rateJPY','rateKRW','rateUSD','rateEUR','cardFeeInput','cardRewardInput','radarEurInput']) {
+      const input = el(id);
+      input.required = true;
+      input.step = 'any';
+      if (id.startsWith('rate')) input.max = '9999.999999';
+    }
+    el('radarEurInput').max = '100000';
     languageSelect.onchange = () => {
       langChoice = matchLanguage(languageSelect.value);
       try {
@@ -1734,13 +1903,21 @@
         radarCustomEur: state.radarCustomEur,
         radarCarts: state.radarCarts
       }, makeLedgerId());
+      state.ledgers = [makeDemoLedger()];
+      state.activeLedgerId = state.ledgers[0].id;
+      loadLedgerIntoState(state.ledgers[0]);
       loadLocalState();
+      if (state.ledgers.length >= MAX_LEDGERS) {
+        loadLedgerIntoState(cloned);
+        showToast(t('saveWarning'));
+        return;
+      }
       state.readOnly = false;
+      viewBase = snapshot();
       state.ledgers.unshift(cloned);
-      if (state.ledgers.length > MAX_LEDGERS) state.ledgers.length = MAX_LEDGERS;
       state.activeLedgerId = cloned.id;
       loadLedgerIntoState(cloned);
-      if (location.protocol !== 'file:' && location.hash.startsWith('#share=')) {
+      if (location.hash.startsWith('#share=')) {
         history.replaceState(history.state, '', location.href.split('#')[0]);
       }
       saveState();
@@ -1803,7 +1980,7 @@
         state.activeLedgerId = fresh.id;
         loadLedgerIntoState(fresh);
         state.form.payer = 'mia';
-        saveState();
+        saveState(true);
         renderAll();
         showToast(t('toastReset'));
       });
@@ -1877,8 +2054,12 @@
 
     ['cardFeeInput', 'cardRewardInput'].forEach(id => {
       el(id).oninput = () => {
-        state.form.cardFee = Math.min(15, Math.max(0, parseFloat(el('cardFeeInput').value) || 0));
-        state.form.cardReward = Math.min(25, Math.max(0, parseFloat(el('cardRewardInput').value) || 0));
+        if (!el('cardFeeInput').validity.valid || !el('cardRewardInput').validity.valid) {
+          renderReceiptPreview();
+          return;
+        }
+        state.form.cardFee = el('cardFeeInput').valueAsNumber;
+        state.form.cardReward = el('cardRewardInput').valueAsNumber;
         saveState();
         renderReceiptPreview();
       };
@@ -1904,14 +2085,17 @@
     };
 
     el('submitExpenseBtn').onclick = () => {
+      if (blocked) return warnUnsaved();
       if (state.readOnly) {
         showToast(t('toastReadonly'));
         return;
       }
       const amount = parseFloat(el('expAmount').value) || 0;
-      if (amount <= 0) {
-        showToast(t('toastErrAmount'));
-        el('expAmount').focus();
+      const invalid = invalidCharge();
+      if (invalid) {
+        if (invalid.id === 'expAmount') showToast(t('toastErrAmount'));
+        invalid.focus();
+        invalid.reportValidity();
         return;
       }
       if (state.form.splitMode === 'equal' && state.form.participants.length === 0) {
@@ -1958,7 +2142,7 @@
       const icon = CURRENCY_META[draft.currency]?.symbol || '$';
 
       const record = {
-        id: state.editingExpenseId || ('e' + Date.now() + Math.random().toString(36).slice(2, 5)),
+        id: state.editingExpenseId || ('e' + Date.now() + Math.random().toString(36).slice(2)),
         icon,
         nameZh: name,
         nameEn: name,
@@ -1976,7 +2160,8 @@
 
       if (state.editingExpenseId) {
         const idx = state.expenses.findIndex(x => x.id === state.editingExpenseId);
-        if (idx >= 0) state.expenses[idx] = record;
+        if (idx < 0) return warnUnsaved();
+        state.expenses[idx] = record;
         state.editingExpenseId = null;
         showToast(t('toastUpdated'));
       } else {
@@ -2019,6 +2204,9 @@
         state.radarCustomEur = v;
         saveState();
         renderRadar();
+      } else {
+        el('radarStatusBox').hidden = true;
+        el('radarSendToAddBtn').disabled = true;
       }
     };
 
@@ -2027,7 +2215,7 @@
       const decimals = RADAR_META[country]?.decimals || 0;
       const raw = parseFloat(el('radarItemPrice').value);
       const price = Number.isFinite(raw) ? (decimals ? Math.round(raw * 100) / 100 : Math.round(raw)) : 0;
-      if (price <= 0) {
+      if (price <= 0 || !Number.isSafeInteger(Math.round(price * 100))) {
         showToast(t('toastErrAmount'));
         el('radarItemPrice').focus();
         return;
@@ -2131,6 +2319,10 @@
     };
     el('closeRateModal').onclick = () => el('rateModal').classList.remove('show');
     el('saveRatesBtn').onclick = () => {
+      if (state.readOnly) return showToast(t('toastReadonly'));
+      for (const currency of Object.keys(CURRENCY_META)) {
+        if (!el('rate' + currency).reportValidity()) return;
+      }
       state.rates = sanitizeRates({
         JPY: el('rateJPY').value,
         KRW: el('rateKRW').value,
@@ -2240,9 +2432,13 @@
     window.addEventListener('hashchange', () => {
       if (location.hash.startsWith('#share=')) {
         if (tryLoadFromHash()) {
+          hideToast();
+          closeAllModals();
           state.editingExpenseId = null;
           renderAll();
         }
+      } else if (state.readOnly) {
+        window.history.go(0);
       }
     });
   }
@@ -2260,7 +2456,10 @@
   }
 
   /* Init: prefer #share= snapshot without overwriting local storage */
-  if (!tryLoadFromHash()) loadLocalState();
+  if (!tryLoadFromHash()) {
+    loadLocalState();
+    viewBase = snapshot();
+  }
   bindEvents();
   renderAll();
 })();

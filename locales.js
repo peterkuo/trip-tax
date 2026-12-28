@@ -2,6 +2,7 @@
 
 const messages = {
   "en": {
+    "saveWarning": "Not saved. Copy your changes, then reload and check the ledger.",
     "name": "English",
     "appName": "TripTax",
     "pageTitle": "TripTax — Travel Split & Tax-Free Calculator",
@@ -170,6 +171,7 @@ const messages = {
     "toastUndone": "Action undone."
   },
   "zh-TW": {
+    "saveWarning": "未儲存。請先複製本頁變更，重新載入後核對帳本。",
     "name": "繁體中文",
     "appName": "旅遊分帳退稅",
     "pageTitle": "旅遊分帳退稅 — TripTax 免註冊旅遊分帳計算機",
@@ -338,6 +340,7 @@ const messages = {
     "toastUndone": "已復原"
   },
   "zh-CN": {
+    "saveWarning": "未保存。请先复制本页更改，重新加载后核对账本。",
     "name": "简体中文",
     "appName": "旅游分账退税",
     "pageTitle": "旅游分账退税 — TripTax 免注册分账计算器",
@@ -506,6 +509,7 @@ const messages = {
     "toastUndone": "已撤销"
   },
   "ja": {
+    "saveWarning": "未保存です。変更をコピーし、再読み込みして帳簿を確認してください。",
     "name": "日本語",
     "appName": "旅行割り勘・免税",
     "pageTitle": "旅行割り勘・免税 — TripTax",
@@ -674,6 +678,7 @@ const messages = {
     "toastUndone": "操作を取り消しました。"
   },
   "ko": {
+    "saveWarning": "저장되지 않았습니다. 변경 내용을 복사한 뒤 새로고침하고 장부를 확인하세요.",
     "name": "한국어",
     "appName": "여행 정산·면세",
     "pageTitle": "여행 정산·면세 — TripTax",
@@ -842,6 +847,7 @@ const messages = {
     "toastUndone": "실행 취소되었습니다."
   },
   "es": {
+    "saveWarning": "No se guardó. Copia los cambios, recarga y revisa las cuentas.",
     "name": "Español",
     "appName": "Gastos de viaje",
     "pageTitle": "Gastos de viaje — TripTax",
@@ -1010,6 +1016,7 @@ const messages = {
     "toastUndone": "Acción deshecha."
   },
   "pt": {
+    "saveWarning": "Não foi salvo. Copie as alterações, recarregue e confira as contas.",
     "name": "Português",
     "appName": "Divisão de viagem",
     "pageTitle": "Divisão de viagem — TripTax",
@@ -1178,6 +1185,7 @@ const messages = {
     "toastUndone": "Ação desfeita."
   },
   "fr": {
+    "saveWarning": "Non enregistré. Copiez les modifications, rechargez et vérifiez les comptes.",
     "name": "Français",
     "appName": "Partage voyage",
     "pageTitle": "Partage voyage — TripTax",
@@ -1346,6 +1354,7 @@ const messages = {
     "toastUndone": "Action annulée."
   },
   "de": {
+    "saveWarning": "Nicht gespeichert. Änderungen kopieren, neu laden und Abrechnung prüfen.",
     "name": "Deutsch",
     "appName": "Reisekosten",
     "pageTitle": "Reisekosten — TripTax",
@@ -1514,6 +1523,7 @@ const messages = {
     "toastUndone": "Rückgängig gemacht."
   },
   "it": {
+    "saveWarning": "Non salvato. Copia le modifiche, ricarica e controlla i conti.",
     "name": "Italiano",
     "appName": "Spese viaggio",
     "pageTitle": "Spese viaggio — TripTax",
@@ -1682,6 +1692,7 @@ const messages = {
     "toastUndone": "Azione annullata."
   },
   "ru": {
+    "saveWarning": "Не сохранено. Скопируйте изменения, обновите страницу и проверьте расходы.",
     "name": "Русский",
     "appName": "Расходы в поездке",
     "pageTitle": "Расходы в поездке — TripTax",
@@ -1850,6 +1861,7 @@ const messages = {
     "toastUndone": "Действие отменено."
   },
   "tr": {
+    "saveWarning": "Kaydedilmedi. Değişiklikleri kopyalayıp sayfayı yenileyin ve hesabı kontrol edin.",
     "name": "Türkçe",
     "appName": "Seyahat bölüş",
     "pageTitle": "Seyahat bölüş — TripTax",
@@ -2018,6 +2030,7 @@ const messages = {
     "toastUndone": "İşlem geri alındı."
   },
   "ar": {
+    "saveWarning": "لم يتم الحفظ. انسخ التغييرات ثم أعد تحميل الصفحة وراجع الحسابات.",
     "name": "العربية",
     "appName": "تقسيم مصاريف السفر",
     "pageTitle": "تقسيم مصاريف السفر — TripTax",
@@ -2186,6 +2199,7 @@ const messages = {
     "toastUndone": "تم التراجع."
   },
   "hi": {
+    "saveWarning": "बदलाव सहेजे नहीं गए। बदलाव कॉपी करें, पेज फिर से खोलें और हिसाब जाँचें।",
     "name": "हिन्दी",
     "appName": "यात्रा खर्च विभाजन",
     "pageTitle": "यात्रा खर्च विभाजन — TripTax",
@@ -2354,6 +2368,7 @@ const messages = {
     "toastUndone": "क्रिया पूर्ववत की गई।"
   },
   "bn": {
+    "saveWarning": "সংরক্ষণ হয়নি। পরিবর্তনগুলো কপি করে পেজ রিলোড করুন ও হিসাব দেখুন।",
     "name": "বাংলা",
     "appName": "ভ্রমণ খরচ ভাগ",
     "pageTitle": "ভ্রমণ খরচ ভাগ — TripTax",
@@ -2522,6 +2537,7 @@ const messages = {
     "toastUndone": "কাজটি বাতিল করা হয়েছে।"
   },
   "id": {
+    "saveWarning": "Belum tersimpan. Salin perubahan, muat ulang, lalu periksa catatan.",
     "name": "Bahasa Indonesia",
     "appName": "Patungan liburan",
     "pageTitle": "Patungan liburan — TripTax",
@@ -2690,6 +2706,7 @@ const messages = {
     "toastUndone": "Tindakan dibatalkan."
   },
   "vi": {
+    "saveWarning": "Chưa lưu. Hãy sao chép thay đổi, tải lại và kiểm tra sổ chi tiêu.",
     "name": "Tiếng Việt",
     "appName": "Chia tiền du lịch",
     "pageTitle": "Chia tiền du lịch — TripTax",
@@ -2858,6 +2875,7 @@ const messages = {
     "toastUndone": "Đã hoàn tác."
   },
   "th": {
+    "saveWarning": "ไม่ได้บันทึก โปรดคัดลอกการเปลี่ยนแปลง โหลดหน้าใหม่ แล้วตรวจสอบบัญชี",
     "name": "ไทย",
     "appName": "หารค่าเที่ยว",
     "pageTitle": "หารค่าเที่ยว — TripTax",

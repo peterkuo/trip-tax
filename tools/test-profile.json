@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v006",
+  "sources": [
+    {
+      "id": "scope",
+      "kind": "approved",
+      "source": "AGENTS.md",
+      "section": "本專案特有規格與例外",
+      "scope": "桌機、平板與手機",
+      "reason": "多帳本、分帳、唯讀快照及離線使用",
+      "version": "v006"
+    },
+    {
+      "id": "ledger",
+      "kind": "approved",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "不可動憲法原則",
+      "scope": "本機帳本、手動匯率、退稅與尾差",
+      "reason": "外幣含稅回推、台幣結算與分享隔離",
+      "version": "2026-12-25"
+    },
+    {
+      "id": "install",
+      "kind": "approved",
+      "source": "README.md",
+      "section": "Updates and Offline Use",
+      "scope": "安裝、快取更新與離線單檔",
+      "reason": "一般分頁與安裝版使用條件",
+      "version": "v006"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "expense",
+      "name": "多帳本記帳、修改、刪除與重開",
+      "sources": [
+        "scope",
+        "ledger",
+        "install"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "orientation": "portrait",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可輸入、核對金額及完成操作",
+          "fallback": "保留資料並提供可讀提示",
+          "reason": "行動分頁與平板雙欄"
+        },
+        {
+          "id": "landscape",
+          "orientation": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可輸入、核對金額及完成操作",
+          "fallback": "保留資料並提供可讀提示",
+          "reason": "行動分頁與平板雙欄"
+        },
+        {
+          "id": "desktop",
+          "orientation": "any",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可輸入、核對金額及完成操作",
+          "fallback": "保留資料並提供可讀提示",
+          "reason": "桌面雙欄及窄視窗"
+        }
+      ]
+    },
+    {
+      "id": "radar",
+      "name": "選擇地區購物籃並帶回外幣金額",
+      "sources": [
+        "scope",
+        "ledger",
+        "install"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "orientation": "portrait",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可輸入、核對金額及完成操作",
+          "fallback": "保留資料並提供可讀提示",
+          "reason": "行動分頁與平板雙欄"
+        },
+        {
+          "id": "landscape",
+          "orientation": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可輸入、核對金額及完成操作",
+          "fallback": "保留資料並提供可讀提示",
+          "reason": "行動分頁與平板雙欄"
+        },
+        {
+          "id": "desktop",
+          "orientation": "any",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可輸入、核對金額及完成操作",
+          "fallback": "保留資料並提供可讀提示",
+          "reason": "桌面雙欄及窄視窗"
+        }
+      ]
+    },
+    {
+      "id": "settle",
+      "name": "核對台幣淨額、建議轉帳、匯出與唯讀快照",
+      "sources": [
+        "scope",
+        "ledger",
+        "install"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "orientation": "portrait",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可輸入、核對金額及完成操作",
+          "fallback": "保留資料並提供可讀提示",
+          "reason": "行動分頁與平板雙欄"
+        },
+        {
+          "id": "landscape",
+          "orientation": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可輸入、核對金額及完成操作",
+          "fallback": "保留資料並提供可讀提示",
+          "reason": "行動分頁與平板雙欄"
+        },
+        {
+          "id": "desktop",
+          "orientation": "any",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可輸入、核對金額及完成操作",
+          "fallback": "保留資料並提供可讀提示",
+          "reason": "桌面雙欄及窄視窗"
+        }
+      ]
+    },
+    {
+      "id": "installed",
+      "name": "實機加入主畫面及重開，核對安全區與軟鍵盤",
+      "sources": [
+        "scope",
+        "install"
+      ],
+      "environments": [
+        {
+          "id": "ios",
+          "orientation": "portrait",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [
+            "ios-homescreen"
+          ],
+          "css": {
+            "min": [
+              375,
+              667
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              430,
+              932
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可輸入、核對金額及完成操作",
+          "fallback": "保留資料並提供可讀提示",
+          "reason": "安裝模式及鍵盤須實機查驗",
+          "variant": "ios"
+        },
+        {
+          "id": "android",
+          "orientation": "portrait",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [
+            "android-homescreen"
+          ],
+          "css": {
+            "min": [
+              360,
+              740
+            ],
+            "sample": [
+              412,
+              915
+            ],
+            "max": [
+              432,
+              960
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可輸入、核對金額及完成操作",
+          "fallback": "保留資料並提供可讀提示",
+          "reason": "安裝模式及鍵盤須實機查驗",
+          "variant": "android"
+        }
+      ]
+    }
+  ]
+}

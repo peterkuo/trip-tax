@@ -676,6 +676,12 @@ h1, h2, h3, p {
 }
 
 @media (max-width: 939px) {
+  html {
+    scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  .topbar-inner {
+    padding-block: 0 4px;
+  }
   .pane-hidden-mobile {
     display: none !important;
   }
@@ -704,9 +710,15 @@ h1, h2, h3, p {
   }
 }
 
+@media (max-width: 369px) {
+  .brand-badge { display: none; }
+  .brand-icon { display: none; }
+}
+
 @media (max-width: 520px) {
   .topbar-inner {
-    padding: 6px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+    padding: 0 max(10px, env(safe-area-inset-right, 0px)) 4px max(10px, env(safe-area-inset-left, 0px));
+    flex-wrap: nowrap;
     gap: 6px;
   }
   .topbar-left {
@@ -721,8 +733,8 @@ h1, h2, h3, p {
     font-size: 15px;
   }
   .topbar-right {
-    width: 100%;
-    justify-content: flex-start;
+    width: auto;
+    justify-content: flex-end;
     gap: 6px;
   }
   .lang-select,
@@ -1998,7 +2010,8 @@ h1, h2, h3, p {
 
 .exp-actions {
   display: flex;
-  gap: 4px;
+  gap: 8px;
+  flex-wrap: wrap;
   margin-top: 4px;
 }
 
@@ -2436,6 +2449,25 @@ dialog pre {
 }
 
 /* Toast (R098 Top Layer) */
+#saveWarning {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  background: #fff1bf;
+  color: #673300;
+  padding: 10px 16px;
+  text-align: center;
+}
+
+#helpDialog #language {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  margin: 0 0 10px;
+}
+
+.toast:not(:popover-open) { display: none; }
+
 .toast {
   position: fixed;
   inset: auto;
@@ -2576,11 +2608,11 @@ dialog pre {
       </div>
       <div class="topbar-right">
         <button class="rate-pill num" id="rateBtn" type="button" aria-label="FX rates">JPY 0.215</button>
-        <select id="language" class="lang-select" aria-label="Language"></select>
         <button id="help" class="help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </div>
   </header>
+  <div id="saveWarning" role="alert" hidden></div>
 
   <!-- Read-Only Banner (shown when loaded from #share=) -->
   <div class="readonly-banner" id="readonlyBanner" role="status">
@@ -2911,6 +2943,7 @@ dialog pre {
       <button id="close" type="submit" aria-label="Close">×</button>
     </form>
     <div class="help-share-row">
+      <select id="language" class="lang-select" aria-label="Language"></select>
       <button id="shareAppBtn" class="btn-share-app" type="button">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         <span data-text="shareApp">Share TripTax</span>
@@ -3055,13 +3088,14 @@ SOFTWARE.</pre></details>
   <!-- Toast (R098 Top Layer) -->
   <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v005';
+const RELEASE = 'v006';
 </script>
 <script>
 'use strict';
 
 const messages = {
   "en": {
+    "saveWarning": "Not saved. Copy your changes, then reload and check the ledger.",
     "name": "English",
     "appName": "TripTax",
     "pageTitle": "TripTax — Travel Split & Tax-Free Calculator",
@@ -3230,6 +3264,7 @@ const messages = {
     "toastUndone": "Action undone."
   },
   "zh-TW": {
+    "saveWarning": "未儲存。請先複製本頁變更，重新載入後核對帳本。",
     "name": "繁體中文",
     "appName": "旅遊分帳退稅",
     "pageTitle": "旅遊分帳退稅 — TripTax 免註冊旅遊分帳計算機",
@@ -3398,6 +3433,7 @@ const messages = {
     "toastUndone": "已復原"
   },
   "zh-CN": {
+    "saveWarning": "未保存。请先复制本页更改，重新加载后核对账本。",
     "name": "简体中文",
     "appName": "旅游分账退税",
     "pageTitle": "旅游分账退税 — TripTax 免注册分账计算器",
@@ -3566,6 +3602,7 @@ const messages = {
     "toastUndone": "已撤销"
   },
   "ja": {
+    "saveWarning": "未保存です。変更をコピーし、再読み込みして帳簿を確認してください。",
     "name": "日本語",
     "appName": "旅行割り勘・免税",
     "pageTitle": "旅行割り勘・免税 — TripTax",
@@ -3734,6 +3771,7 @@ const messages = {
     "toastUndone": "操作を取り消しました。"
   },
   "ko": {
+    "saveWarning": "저장되지 않았습니다. 변경 내용을 복사한 뒤 새로고침하고 장부를 확인하세요.",
     "name": "한국어",
     "appName": "여행 정산·면세",
     "pageTitle": "여행 정산·면세 — TripTax",
@@ -3902,6 +3940,7 @@ const messages = {
     "toastUndone": "실행 취소되었습니다."
   },
   "es": {
+    "saveWarning": "No se guardó. Copia los cambios, recarga y revisa las cuentas.",
     "name": "Español",
     "appName": "Gastos de viaje",
     "pageTitle": "Gastos de viaje — TripTax",
@@ -4070,6 +4109,7 @@ const messages = {
     "toastUndone": "Acción deshecha."
   },
   "pt": {
+    "saveWarning": "Não foi salvo. Copie as alterações, recarregue e confira as contas.",
     "name": "Português",
     "appName": "Divisão de viagem",
     "pageTitle": "Divisão de viagem — TripTax",
@@ -4238,6 +4278,7 @@ const messages = {
     "toastUndone": "Ação desfeita."
   },
   "fr": {
+    "saveWarning": "Non enregistré. Copiez les modifications, rechargez et vérifiez les comptes.",
     "name": "Français",
     "appName": "Partage voyage",
     "pageTitle": "Partage voyage — TripTax",
@@ -4406,6 +4447,7 @@ const messages = {
     "toastUndone": "Action annulée."
   },
   "de": {
+    "saveWarning": "Nicht gespeichert. Änderungen kopieren, neu laden und Abrechnung prüfen.",
     "name": "Deutsch",
     "appName": "Reisekosten",
     "pageTitle": "Reisekosten — TripTax",
@@ -4574,6 +4616,7 @@ const messages = {
     "toastUndone": "Rückgängig gemacht."
   },
   "it": {
+    "saveWarning": "Non salvato. Copia le modifiche, ricarica e controlla i conti.",
     "name": "Italiano",
     "appName": "Spese viaggio",
     "pageTitle": "Spese viaggio — TripTax",
@@ -4742,6 +4785,7 @@ const messages = {
     "toastUndone": "Azione annullata."
   },
   "ru": {
+    "saveWarning": "Не сохранено. Скопируйте изменения, обновите страницу и проверьте расходы.",
     "name": "Русский",
     "appName": "Расходы в поездке",
     "pageTitle": "Расходы в поездке — TripTax",
@@ -4910,6 +4954,7 @@ const messages = {
     "toastUndone": "Действие отменено."
   },
   "tr": {
+    "saveWarning": "Kaydedilmedi. Değişiklikleri kopyalayıp sayfayı yenileyin ve hesabı kontrol edin.",
     "name": "Türkçe",
     "appName": "Seyahat bölüş",
     "pageTitle": "Seyahat bölüş — TripTax",
@@ -5078,6 +5123,7 @@ const messages = {
     "toastUndone": "İşlem geri alındı."
   },
   "ar": {
+    "saveWarning": "لم يتم الحفظ. انسخ التغييرات ثم أعد تحميل الصفحة وراجع الحسابات.",
     "name": "العربية",
     "appName": "تقسيم مصاريف السفر",
     "pageTitle": "تقسيم مصاريف السفر — TripTax",
@@ -5246,6 +5292,7 @@ const messages = {
     "toastUndone": "تم التراجع."
   },
   "hi": {
+    "saveWarning": "बदलाव सहेजे नहीं गए। बदलाव कॉपी करें, पेज फिर से खोलें और हिसाब जाँचें।",
     "name": "हिन्दी",
     "appName": "यात्रा खर्च विभाजन",
     "pageTitle": "यात्रा खर्च विभाजन — TripTax",
@@ -5414,6 +5461,7 @@ const messages = {
     "toastUndone": "क्रिया पूर्ववत की गई।"
   },
   "bn": {
+    "saveWarning": "সংরক্ষণ হয়নি। পরিবর্তনগুলো কপি করে পেজ রিলোড করুন ও হিসাব দেখুন।",
     "name": "বাংলা",
     "appName": "ভ্রমণ খরচ ভাগ",
     "pageTitle": "ভ্রমণ খরচ ভাগ — TripTax",
@@ -5582,6 +5630,7 @@ const messages = {
     "toastUndone": "কাজটি বাতিল করা হয়েছে।"
   },
   "id": {
+    "saveWarning": "Belum tersimpan. Salin perubahan, muat ulang, lalu periksa catatan.",
     "name": "Bahasa Indonesia",
     "appName": "Patungan liburan",
     "pageTitle": "Patungan liburan — TripTax",
@@ -5750,6 +5799,7 @@ const messages = {
     "toastUndone": "Tindakan dibatalkan."
   },
   "vi": {
+    "saveWarning": "Chưa lưu. Hãy sao chép thay đổi, tải lại và kiểm tra sổ chi tiêu.",
     "name": "Tiếng Việt",
     "appName": "Chia tiền du lịch",
     "pageTitle": "Chia tiền du lịch — TripTax",
@@ -5918,6 +5968,7 @@ const messages = {
     "toastUndone": "Đã hoàn tác."
   },
   "th": {
+    "saveWarning": "ไม่ได้บันทึก โปรดคัดลอกการเปลี่ยนแปลง โหลดหน้าใหม่ แล้วตรวจสอบบัญชี",
     "name": "ไทย",
     "appName": "หารค่าเที่ยว",
     "pageTitle": "หารค่าเที่ยว — TripTax",
@@ -6317,7 +6368,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   function t(key) {
     const code = activeLang();
-    return (messages[code] && messages[code][key]) || messages.en[key] || key;
+    return (messages[code] && messages[code][key]) || messages.en[key] || '';
   }
 
   /* Application State */
@@ -6377,12 +6428,18 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     resetBtn.type = 'button';
     resetBtn.textContent = t('errResetBtn');
     resetBtn.onclick = () => {
-      try { localStorage.removeItem(STATE_KEY); } catch {}
+      if (state.readOnly || blocked) return;
+      queueWrite(() => {
+        if (localStorage.getItem(STATE_KEY) !== lastRaw) throw Error('Ledger changed');
+        localStorage.removeItem(STATE_KEY);
+        lastRaw = null;
+      });
       const fresh = makeDemoLedger();
       state.readOnly = false;
       state.ledgers = [fresh];
       state.activeLedgerId = fresh.id;
       loadLedgerIntoState(fresh);
+      viewBase = snapshot();
       wrap.remove();
       errorEscapeShown = false;
       try { renderAll(); } catch { window.history.go(0); }
@@ -6505,24 +6562,158 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     state.editingExpenseId = null;
   }
 
-  /* Safe Persistence */
-  function saveState() {
-    if (state.readOnly) return;
+  /* Each queued write carries only the changes since this tab's last action.
+     Never treat an old tab's entire ledger as the latest saved copy. */
+  let viewBase;
+  let lastRaw;
+  let pending = Promise.resolve();
+  let blocked = false;
+  let recentWrite;
+  let writes = 0;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  function snapshot() {
     syncActiveLedgerFromState();
-    try {
-      const payload = {
-        v: SCHEMA_VERSION,
-        schemaVersion: SCHEMA_VERSION,
-        activeLedgerId: state.activeLedgerId,
-        ledgers: state.ledgers,
-        cardPrefs: {
-          useCard: !!state.form.useCard,
-          cardFee: state.form.cardFee,
-          cardReward: state.form.cardReward
-        }
-      };
-      localStorage.setItem(STATE_KEY, JSON.stringify(payload));
-    } catch {}
+    const { useCard, cardFee, cardReward } = state.form;
+    return JSON.parse(JSON.stringify({
+      v: SCHEMA_VERSION, schemaVersion: SCHEMA_VERSION,
+      activeLedgerId: state.activeLedgerId, ledgers: state.ledgers,
+      cardPrefs: { useCard, cardFee, cardReward }
+    }));
+  }
+
+  function mergeEdit(base, edit, live, key = '') {
+    if (same(base, edit) || same(edit, live)) return live;
+    if (same(base, live)) return edit;
+    // A ledger switch is a view preference. Do not change another tab's ledger data.
+    if (key === 'activeLedgerId') return edit;
+    if ([base, edit, live].every(Array.isArray) && key !== 'members') {
+      const byId = list => new Map(list.map(row => [row.id, row]));
+      const old = byId(base), mine = byId(edit), current = byId(live);
+      if (old.size !== base.length || mine.size !== edit.length || current.size !== live.length) {
+        throw Error('Duplicate ID');
+      }
+      const ids = new Set([...mine.keys(), ...current.keys()]);
+      return [...ids].map(id => mergeEdit(old.get(id), mine.get(id), current.get(id),
+        key === 'ledgers' ? 'ledger' : 'row')).filter(Boolean);
+    }
+    if (key !== 'row' && [base, edit, live].every(x => x && typeof x === 'object' && !Array.isArray(x))) {
+      if (key === 'ledger' && (!same(base.members, live.members) || !same(base.members, edit.members))) {
+        throw Error('Traveler list changed');
+      }
+      const merged = { ...live };
+      for (const field of new Set([...Object.keys(base), ...Object.keys(edit)])) {
+        const value = mergeEdit(base[field], edit[field], live[field], field);
+        if (value === undefined) delete merged[field];
+        else merged[field] = value;
+      }
+      return merged;
+    }
+    throw Error('Conflicting edit');
+  }
+
+  function warnUnsaved() {
+    blocked = true;
+    const notice = el('saveWarning');
+    notice.hidden = false;
+    notice.textContent = t('saveWarning');
+    hideToast();
+  }
+
+  function queueWrite(write) {
+    const run = () => {
+      if (blocked) return;
+      return navigator.locks?.request ? navigator.locks.request(STATE_KEY, write) : write();
+    };
+    writes++;
+    pending = pending.then(run).catch(warnUnsaved).finally(() => { writes--; });
+  }
+
+  // A separate renderer may still have the previous persistence snapshot
+  // when it acquires the lock. Reconcile sibling commits, never a clear.
+  window.addEventListener('storage', event => {
+    if (state.readOnly || blocked || (event.key !== null && event.key !== STATE_KEY)) return;
+    if (event.newValue === null) {
+      recentWrite = undefined;
+      if (lastRaw !== null) warnUnsaved();
+      return;
+    }
+    const own = recentWrite;
+    if (!own || !event.newValue || event.oldValue !== own.parent || event.newValue === own.value) return;
+    queueWrite(() => {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (raw !== event.newValue || recentWrite !== own) return;
+      let sibling;
+      try { sibling = JSON.parse(raw); } catch { return warnUnsaved(); }
+      const merged = mergeEdit(own.base, own.result, sibling);
+      if (same(merged, sibling)) return;
+      persist(raw, sibling, merged);
+      lastRaw = undefined;
+    });
+  });
+
+  function persist(parent, base, result) {
+    if (result.ledgers.length > MAX_LEDGERS || result.ledgers.some(l =>
+      l.expenses.length > 200 || Object.values(l.radarCarts).some(cart => cart.length > 100))) {
+      throw Error('Ledger capacity');
+    }
+    // Distinguish a new commit even if Undo has returned to an earlier value.
+    const value = JSON.stringify({ ...result, revision: makeLedgerId() });
+    try { localStorage.setItem(STATE_KEY, value); } catch (error) { warnUnsaved(); throw error; }
+    recentWrite = { parent, base, result: structuredClone(result), value };
+    lastRaw = value;
+  }
+
+  function saveState(reset = false) {
+    if (state.readOnly || blocked) return;
+    const base = viewBase;
+    const edit = snapshot();
+    viewBase = edit;
+    queueWrite(async () => {
+      // Allow the previous writer's storage notification to reach this renderer.
+      await new Promise(resolve => setTimeout(resolve, 8));
+      const raw = localStorage.getItem(STATE_KEY);
+      if (raw === null && lastRaw !== null) throw Error('Storage cleared');
+      let live = base;
+      if (raw !== lastRaw) {
+        try { live = JSON.parse(raw); } catch { return warnUnsaved(); }
+        if (!Array.isArray(live?.ledgers)) throw Error('Changed format');
+        if (reset && !same(live.ledgers, base.ledgers)) throw Error('Changed before reset');
+      }
+      const result = mergeEdit(base, edit, live);
+      const editedTrip = edit.ledgers.find(l => l.id === edit.activeLedgerId);
+      if (state.editingExpenseId && !same(
+        editedTrip.expenses.find(x => x.id === state.editingExpenseId),
+        result.ledgers.find(l => l.id === edit.activeLedgerId)?.expenses.find(x => x.id === state.editingExpenseId)
+      )) throw Error('Editing a changed expense');
+      const active = result.ledgers.find(l => l.id === edit.activeLedgerId);
+      if (!active || !same(active.members, editedTrip.members)) {
+        throw Error('Trip or travelers changed');
+      }
+      persist(raw, live, result);
+      if (state.readOnly) return;
+      if (viewBase !== edit) {
+        // Further queued edits still refer to the unmerged view.
+        if (!same(result, edit)) lastRaw = undefined;
+      } else if (!same(result.ledgers, edit.ledgers)) {
+        state.ledgers = result.ledgers;
+        Object.assign(state, {
+          expenses: active.expenses, tripTitle: active.tripTitle, rates: active.rates,
+          doneTransfers: active.doneTransfers, radarCarts: active.radarCarts,
+          radarCountry: active.radarCountry, radarCustomEur: active.radarCustomEur
+        });
+        viewBase = snapshot();
+        renderHeader();
+        renderRadar();
+        renderSettlementAndLedger();
+        renderReceiptPreview();
+      }
+      if (!same(result.cardPrefs, edit.cardPrefs) || result.activeLedgerId !== edit.activeLedgerId) {
+        lastRaw = undefined;
+      }
+      // Keep the lock until other renderer processes can observe this write.
+      await new Promise(resolve => setTimeout(resolve, 24));
+    });
   }
 
   function sanitizeMembers(raw) {
@@ -6600,6 +6791,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   function loadLocalState() {
     try {
       const raw = localStorage.getItem(STATE_KEY);
+      lastRaw = raw;
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
@@ -6807,8 +6999,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
 
     // Greedy min-cash-flow transfer matching
-    const creditors = balances.filter(b => b.net > 1).map(b => ({ id: b.id, amt: b.net })).sort((a, b) => b.amt - a.amt);
-    const debtors = balances.filter(b => b.net < -1).map(b => ({ id: b.id, amt: -b.net })).sort((a, b) => b.amt - a.amt);
+    const creditors = balances.filter(b => b.net > 0).map(b => ({ id: b.id, amt: b.net })).sort((a, b) => b.amt - a.amt);
+    const debtors = balances.filter(b => b.net < 0).map(b => ({ id: b.id, amt: -b.net })).sort((a, b) => b.amt - a.amt);
 
     const transfers = [];
     let i = 0;
@@ -6864,6 +7056,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function showToast(msg, undoAction) {
+    if (blocked) return;
+    const ledgerId = state.activeLedgerId;
     const toast = el('toast');
     clearTimeout(toastTimer);
     toast.replaceChildren();
@@ -6875,6 +7069,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       btn.onclick = () => {
         clearTimeout(toastTimer);
         hideToast();
+        if (ledgerId !== state.activeLedgerId) return;
         undoAction();
         showToast(t('toastUndone'));
       };
@@ -7240,6 +7435,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
   }
 
+  function invalidCharge() {
+    const fields = ['expAmount'];
+    if (state.form.useCard) fields.push('cardFeeInput', 'cardRewardInput');
+    return fields.map(el).find(input => !input.value || !input.validity.valid ||
+      (input.id === 'expAmount' && !(input.valueAsNumber > 0 && input.valueAsNumber <= Number.MAX_SAFE_INTEGER / 10000)));
+  }
+
   function renderReceiptPreview() {
     const draft = getLiveFormExpense();
     const m = calcExpenseMetrics(draft);
@@ -7281,6 +7483,14 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       ? '手續費 ' + draft.cardFee + '% vs 回饋 ' + draft.cardReward + '% → ' + (Number(netPct) >= 0 ? '淨賺 ' + netPct + '%' : '淨扣 ' + Math.abs(Number(netPct)) + '%')
       : 'Fee ' + draft.cardFee + '% vs Reward ' + draft.cardReward + '% → Net ' + (Number(netPct) >= 0 ? '+' + netPct + '%' : netPct + '%');
 
+    if (invalidCharge()) {
+      for (const id of ['recOrig', 'recTaxSaved', 'recCardSaved', 'recNet', 'recPerPerson']) {
+        el(id).textContent = '—';
+      }
+      if (state.form.useCard && ['cardFeeInput','cardRewardInput'].some(id => !el(id).validity.valid)) {
+        el('cardSummaryDesc').textContent = '—';
+      }
+    }
     if (state.form.splitMode === 'custom') updateCustomDiff();
   }
 
@@ -7291,7 +7501,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const cMeta = CURRENCY_META[country];
     const cart = activeRadarCart();
     const threshold = radarThreshold(country);
-    const total = cart.reduce((s, item) => s + item.price, 0);
+    const total = cart.reduce((s, item) => s + Math.round(item.price * 100), 0) / 100;
     const pct = Math.min(100, Math.round((total / threshold) * 100));
     const reached = total >= threshold;
     const diff = Math.max(0, threshold - total);
@@ -7306,6 +7516,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     });
     const eurRow = el('radarEurRow');
     eurRow.hidden = country !== 'EUR';
+    el('radarStatusBox').hidden = false;
+    el('radarSendToAddBtn').disabled = false;
     if (country === 'EUR' && document.activeElement !== el('radarEurInput')) {
       el('radarEurInput').value = String(threshold);
     }
@@ -7424,8 +7636,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       const card = makeEl('div', 'bal-card');
       const nameRow = makeEl('div', 'bal-name');
       nameRow.append(createAvatar(m), makeEl('span', '', memberName(m.id)));
-      const cls = b.net > 1 ? 'pos' : (b.net < -1 ? 'neg' : 'zero');
-      const txt = b.net > 1 ? '+' + fmtTwd(b.net) : (b.net < -1 ? '-' + fmtTwd(-b.net) : t('settledTag'));
+      const cls = b.net > 0 ? 'pos' : (b.net < 0 ? 'neg' : 'zero');
+      const txt = b.net > 0 ? '+' + fmtTwd(b.net) : (b.net < 0 ? '-' + fmtTwd(-b.net) : t('settledTag'));
       card.append(
         nameRow,
         makeEl('div', 'bal-val num ' + cls, txt),
@@ -7457,6 +7669,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         const chk = makeEl('button', 'done-check');
         chk.append(makeEl('span', '', '✓'));
         chk.type = 'button';
+        chk.disabled = state.readOnly;
         chk.setAttribute('aria-pressed', String(isDone));
         chk.setAttribute('aria-label', memberName(tr.from) + ' → ' + memberName(tr.to) + ' ' + t('settledTag'));
         chk.onclick = () => {
@@ -7789,11 +8002,18 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   /* Update safety guard for site.js */
   window.triptaxCanApplyUpdate = () => {
     const anyModal = ['lineModal', 'shareUrlModal', 'rateModal', 'tripModal', 'confirmModal'].some(id => el(id).classList.contains('show'));
-    return !state.editingExpenseId && !anyModal;
+    return !writes && !blocked && !state.editingExpenseId && !anyModal;
   };
 
   /* Bind Events */
   function bindEvents() {
+    for (const id of ['rateJPY','rateKRW','rateUSD','rateEUR','cardFeeInput','cardRewardInput','radarEurInput']) {
+      const input = el(id);
+      input.required = true;
+      input.step = 'any';
+      if (id.startsWith('rate')) input.max = '9999.999999';
+    }
+    el('radarEurInput').max = '100000';
     languageSelect.onchange = () => {
       langChoice = matchLanguage(languageSelect.value);
       try {
@@ -7842,13 +8062,21 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         radarCustomEur: state.radarCustomEur,
         radarCarts: state.radarCarts
       }, makeLedgerId());
+      state.ledgers = [makeDemoLedger()];
+      state.activeLedgerId = state.ledgers[0].id;
+      loadLedgerIntoState(state.ledgers[0]);
       loadLocalState();
+      if (state.ledgers.length >= MAX_LEDGERS) {
+        loadLedgerIntoState(cloned);
+        showToast(t('saveWarning'));
+        return;
+      }
       state.readOnly = false;
+      viewBase = snapshot();
       state.ledgers.unshift(cloned);
-      if (state.ledgers.length > MAX_LEDGERS) state.ledgers.length = MAX_LEDGERS;
       state.activeLedgerId = cloned.id;
       loadLedgerIntoState(cloned);
-      if (location.protocol !== 'file:' && location.hash.startsWith('#share=')) {
+      if (location.hash.startsWith('#share=')) {
         history.replaceState(history.state, '', location.href.split('#')[0]);
       }
       saveState();
@@ -7911,7 +8139,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         state.activeLedgerId = fresh.id;
         loadLedgerIntoState(fresh);
         state.form.payer = 'mia';
-        saveState();
+        saveState(true);
         renderAll();
         showToast(t('toastReset'));
       });
@@ -7985,8 +8213,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     ['cardFeeInput', 'cardRewardInput'].forEach(id => {
       el(id).oninput = () => {
-        state.form.cardFee = Math.min(15, Math.max(0, parseFloat(el('cardFeeInput').value) || 0));
-        state.form.cardReward = Math.min(25, Math.max(0, parseFloat(el('cardRewardInput').value) || 0));
+        if (!el('cardFeeInput').validity.valid || !el('cardRewardInput').validity.valid) {
+          renderReceiptPreview();
+          return;
+        }
+        state.form.cardFee = el('cardFeeInput').valueAsNumber;
+        state.form.cardReward = el('cardRewardInput').valueAsNumber;
         saveState();
         renderReceiptPreview();
       };
@@ -8012,14 +8244,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     };
 
     el('submitExpenseBtn').onclick = () => {
+      if (blocked) return warnUnsaved();
       if (state.readOnly) {
         showToast(t('toastReadonly'));
         return;
       }
       const amount = parseFloat(el('expAmount').value) || 0;
-      if (amount <= 0) {
-        showToast(t('toastErrAmount'));
-        el('expAmount').focus();
+      const invalid = invalidCharge();
+      if (invalid) {
+        if (invalid.id === 'expAmount') showToast(t('toastErrAmount'));
+        invalid.focus();
+        invalid.reportValidity();
         return;
       }
       if (state.form.splitMode === 'equal' && state.form.participants.length === 0) {
@@ -8066,7 +8301,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       const icon = CURRENCY_META[draft.currency]?.symbol || '$';
 
       const record = {
-        id: state.editingExpenseId || ('e' + Date.now() + Math.random().toString(36).slice(2, 5)),
+        id: state.editingExpenseId || ('e' + Date.now() + Math.random().toString(36).slice(2)),
         icon,
         nameZh: name,
         nameEn: name,
@@ -8084,7 +8319,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
       if (state.editingExpenseId) {
         const idx = state.expenses.findIndex(x => x.id === state.editingExpenseId);
-        if (idx >= 0) state.expenses[idx] = record;
+        if (idx < 0) return warnUnsaved();
+        state.expenses[idx] = record;
         state.editingExpenseId = null;
         showToast(t('toastUpdated'));
       } else {
@@ -8127,6 +8363,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         state.radarCustomEur = v;
         saveState();
         renderRadar();
+      } else {
+        el('radarStatusBox').hidden = true;
+        el('radarSendToAddBtn').disabled = true;
       }
     };
 
@@ -8135,7 +8374,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       const decimals = RADAR_META[country]?.decimals || 0;
       const raw = parseFloat(el('radarItemPrice').value);
       const price = Number.isFinite(raw) ? (decimals ? Math.round(raw * 100) / 100 : Math.round(raw)) : 0;
-      if (price <= 0) {
+      if (price <= 0 || !Number.isSafeInteger(Math.round(price * 100))) {
         showToast(t('toastErrAmount'));
         el('radarItemPrice').focus();
         return;
@@ -8239,6 +8478,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     };
     el('closeRateModal').onclick = () => el('rateModal').classList.remove('show');
     el('saveRatesBtn').onclick = () => {
+      if (state.readOnly) return showToast(t('toastReadonly'));
+      for (const currency of Object.keys(CURRENCY_META)) {
+        if (!el('rate' + currency).reportValidity()) return;
+      }
       state.rates = sanitizeRates({
         JPY: el('rateJPY').value,
         KRW: el('rateKRW').value,
@@ -8348,9 +8591,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     window.addEventListener('hashchange', () => {
       if (location.hash.startsWith('#share=')) {
         if (tryLoadFromHash()) {
+          hideToast();
+          closeAllModals();
           state.editingExpenseId = null;
           renderAll();
         }
+      } else if (state.readOnly) {
+        window.history.go(0);
       }
     });
   }
@@ -8368,7 +8615,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   /* Init: prefer #share= snapshot without overwriting local storage */
-  if (!tryLoadFromHash()) loadLocalState();
+  if (!tryLoadFromHash()) {
+    loadLocalState();
+    viewBase = snapshot();
+  }
   bindEvents();
   renderAll();
 })();

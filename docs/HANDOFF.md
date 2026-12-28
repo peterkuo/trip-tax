@@ -1,10 +1,19 @@
 # TripTax (`trip-tax`) 專案交接
 
+## 2026-12-28 · v006 · Beta 本機修繕
+
+- [任務與裝置](../tools/test-profile.json) 以 3 個軟體任務各 9 組與 6 組實機分開驗證。原發布版 v005 已封存。尚待獨立覆核、實機與發布，未變更線上版本或清單。
+- 以 Web Locks 排序存檔動作，依帳本與明細 ID 合併，以前值核對並行差異。無 Web Locks 時保留比對與儲存通知機制，未驗所有瀏覽器背景中斷時機。不同頁同筆衝突、容量不足與舊頁清除時提示保留本頁變更，請先複製變更再重載。分享維持唯讀，另存新本不淘汰舊帳。
+- 保留原尾差吸收順序，整元餘額與配對包含正負 1 元。無效金額、卡費、匯率與歐元門檻不沿用舊試算。語言移入說明，維持 18 語與 R053 分享位置。
+- 在專案根目錄執行 `node tools/prepare-preview.mjs`、`node --test tools/verify.mjs tools/regression.test.mjs`、`node ../webapp-kit/tools/test-profile.mjs . --require-confirmed`、`node tools/preview.mjs`。回歸含雙頁同增及改增各十輪、反序、復原、延遲清除、同筆衝突、四種幣別、CSV、分享線上與斷網重開、中文空白路徑離線。Chrome 八關通過，7 筆底欄捲動警告在捲入可視區後可命中。iOS 與 Android 安裝、鍵盤及安全區仍待實機。LINE 內建瀏覽器、正式統計與發布後快取另驗。
+
+## 先前版本紀錄
+
 ## 目標與使用情境
 
 - 專為出國自由行設計的「免註冊旅遊分帳 × 退稅刷卡實價計算機」。
 - 全裝置支援（行動優先：單手底部三段切換列；桌面 ≥ 940px 雙欄工作台）。不依賴後端、登入或即時匯率 API，零廣告、離線可用。
-- 首發版號：`v001 · Beta`；前版：`v004 · Beta`；現行版號：**`v005 · Beta`**（`version.js` 為 `v005`，頁首低調顯示 `v005 · Beta by TaiOne`）。
+- 首發版號為 `v001 · Beta`，此次修繕前發布為 `v005 · Beta`。
 - **Wave 3 煙霧測試修復（2026-12-27，`v005 · Beta`）**：
   - `style.css`：`.trip-kpis` 補 `overflow-x: clip;` 截斷打孔偽元素 `::before/::after`（`left/right: -8px`）造成的 `section.trip-card` 內部水平裁切（桌機/手機直/手機橫三視窗歸零）；`.topbar` 由 `position: sticky` 改回 `position: relative` 消除桌機與手機捲到底部時頂列遮擋控件；重建 `offline.html`（`v005`）。
   - 驗收通過：`stability-lint.mjs`（0 error / 2 warn）、`node --test tools/verify.mjs`（20/20 PASS）、`stability-smoke.mjs`（8/8 gates，3 low warn `SCROLL_UNDER_DOCK`）。
