@@ -28,7 +28,7 @@ function enableDownload() {
 const moreAppsLink = /<a id="moreApps" class="more-apps-link" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/;
 
 export function fixedHTML(html, version, license) {
-  const withoutDirectoryLink = html.replace(moreAppsLink, '');
+  const withoutDirectoryLink = html.replace(moreAppsLink, '').replace(/<a\b[^>]*id="feedback"[^>]*href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/[^"]*"[^>]*>[^<]*<\/a>/g, '');
   if (!/^v\d{3,}$/.test(version) || !html.includes("const RELEASE = '"+version+"';") ||
       !html.includes('<head>') || !html.includes('</body>') ||
       !license.trim() || !html.includes(license.trim().replaceAll('&','&amp;').replaceAll('<','&lt;')) ||

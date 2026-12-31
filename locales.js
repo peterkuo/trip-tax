@@ -168,7 +168,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "Split rest",
     "toastCartCleared": "Basket cleared.",
-    "toastUndone": "Action undone."
+    "toastUndone": "Action undone.",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "saveWarning": "未儲存。請先複製本頁變更，重新載入後核對帳本。",
@@ -337,7 +338,8 @@ const messages = {
     "customSplitTwd": "台幣",
     "customSplitFill": "平分餘額",
     "toastCartCleared": "已清空購物籃",
-    "toastUndone": "已復原"
+    "toastUndone": "已復原",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "saveWarning": "未保存。请先复制本页更改，重新加载后核对账本。",
@@ -506,7 +508,8 @@ const messages = {
     "customSplitTwd": "台币",
     "customSplitFill": "平分余额",
     "toastCartCleared": "已清空购物篮",
-    "toastUndone": "已撤销"
+    "toastUndone": "已撤销",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "saveWarning": "未保存です。変更をコピーし、再読み込みして帳簿を確認してください。",
@@ -675,7 +678,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "残りを均等割",
     "toastCartCleared": "バスケットを空にしました。",
-    "toastUndone": "操作を取り消しました。"
+    "toastUndone": "操作を取り消しました。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "saveWarning": "저장되지 않았습니다. 변경 내용을 복사한 뒤 새로고침하고 장부를 확인하세요.",
@@ -844,7 +848,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "잔액 균등분배",
     "toastCartCleared": "장바구니를 비웠습니다.",
-    "toastUndone": "실행 취소되었습니다."
+    "toastUndone": "실행 취소되었습니다.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "saveWarning": "No se guardó. Copia los cambios, recarga y revisa las cuentas.",
@@ -1013,7 +1018,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "Repartir resto",
     "toastCartCleared": "Cesta vaciada.",
-    "toastUndone": "Acción deshecha."
+    "toastUndone": "Acción deshecha.",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "saveWarning": "Não foi salvo. Copie as alterações, recarregue e confira as contas.",
@@ -1182,7 +1188,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "Dividir resto",
     "toastCartCleared": "Cesta limpa.",
-    "toastUndone": "Ação desfeita."
+    "toastUndone": "Ação desfeita.",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "saveWarning": "Non enregistré. Copiez les modifications, rechargez et vérifiez les comptes.",
@@ -1351,7 +1358,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "Partager le reste",
     "toastCartCleared": "Panier vidé.",
-    "toastUndone": "Action annulée."
+    "toastUndone": "Action annulée.",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "saveWarning": "Nicht gespeichert. Änderungen kopieren, neu laden und Abrechnung prüfen.",
@@ -1520,7 +1528,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "Rest teilen",
     "toastCartCleared": "Korb geleert.",
-    "toastUndone": "Rückgängig gemacht."
+    "toastUndone": "Rückgängig gemacht.",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "saveWarning": "Non salvato. Copia le modifiche, ricarica e controlla i conti.",
@@ -1689,7 +1698,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "Dividi resto",
     "toastCartCleared": "Carrello svuotato.",
-    "toastUndone": "Azione annullata."
+    "toastUndone": "Azione annullata.",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "saveWarning": "Не сохранено. Скопируйте изменения, обновите страницу и проверьте расходы.",
@@ -1858,7 +1868,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "Поделить остаток",
     "toastCartCleared": "Корзина очищена.",
-    "toastUndone": "Действие отменено."
+    "toastUndone": "Действие отменено.",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "saveWarning": "Kaydedilmedi. Değişiklikleri kopyalayıp sayfayı yenileyin ve hesabı kontrol edin.",
@@ -2027,7 +2038,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "Kalanı böl",
     "toastCartCleared": "Sepet temizlendi.",
-    "toastUndone": "İşlem geri alındı."
+    "toastUndone": "İşlem geri alındı.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "saveWarning": "لم يتم الحفظ. انسخ التغييرات ثم أعد تحميل الصفحة وراجع الحسابات.",
@@ -2196,7 +2208,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "تقسيم الباقي",
     "toastCartCleared": "تم تفريغ السلة.",
-    "toastUndone": "تم التراجع."
+    "toastUndone": "تم التراجع.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "saveWarning": "बदलाव सहेजे नहीं गए। बदलाव कॉपी करें, पेज फिर से खोलें और हिसाब जाँचें।",
@@ -2365,7 +2378,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "शेष बाँटें",
     "toastCartCleared": "टोकरी खाली कर दी गई।",
-    "toastUndone": "क्रिया पूर्ववत की गई।"
+    "toastUndone": "क्रिया पूर्ववत की गई।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "saveWarning": "সংরক্ষণ হয়নি। পরিবর্তনগুলো কপি করে পেজ রিলোড করুন ও হিসাব দেখুন।",
@@ -2534,7 +2548,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "বাকিটা ভাগ করুন",
     "toastCartCleared": "ঝুড়ি খালি করা হয়েছে।",
-    "toastUndone": "কাজটি বাতিল করা হয়েছে।"
+    "toastUndone": "কাজটি বাতিল করা হয়েছে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "saveWarning": "Belum tersimpan. Salin perubahan, muat ulang, lalu periksa catatan.",
@@ -2703,7 +2718,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "Bagi sisa",
     "toastCartCleared": "Keranjang dikosongkan.",
-    "toastUndone": "Tindakan dibatalkan."
+    "toastUndone": "Tindakan dibatalkan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "saveWarning": "Chưa lưu. Hãy sao chép thay đổi, tải lại và kiểm tra sổ chi tiêu.",
@@ -2872,7 +2888,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "Chia phần dư",
     "toastCartCleared": "Đã xóa giỏ hàng.",
-    "toastUndone": "Đã hoàn tác."
+    "toastUndone": "Đã hoàn tác.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "saveWarning": "ไม่ได้บันทึก โปรดคัดลอกการเปลี่ยนแปลง โหลดหน้าใหม่ แล้วตรวจสอบบัญชี",
@@ -3041,7 +3058,8 @@ const messages = {
     "customSplitTwd": "TWD",
     "customSplitFill": "หารส่วนที่เหลือ",
     "toastCartCleared": "ล้างตะกร้าแล้ว",
-    "toastUndone": "เลิกทำแล้ว"
+    "toastUndone": "เลิกทำแล้ว",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 

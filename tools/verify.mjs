@@ -41,7 +41,7 @@ test('one portable file with same version and full license', () => {
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
   assert.match(html, moreAppsLink);
-  assert.doesNotMatch(html.replace(moreAppsLink, ''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  assert.doesNotMatch(html.replace(moreAppsLink, '').replace(/<a\b[^>]*id="feedback"[^>]*href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/[^"]*"[^>]*>[^<]*<\/a>/g, ''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });
